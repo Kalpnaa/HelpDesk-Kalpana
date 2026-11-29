@@ -13,13 +13,14 @@ export interface LoginRequest
 
 export interface RegisterResponse
 {
+    fullname : string;
     email : string;
     password : string;
 }
 export interface LoginResponse
 {
     id: number;
-    fullname : string;
+    fullName : string;
     email: string;
     role : string;
     token : string;

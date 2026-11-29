@@ -30,7 +30,7 @@ export class AuthService {
 
       this.saveUser({
         id: response.id,
-        fullName: response.fullname,
+        fullName: response.fullName,
         email: response.email,
         role: response.role
       });
