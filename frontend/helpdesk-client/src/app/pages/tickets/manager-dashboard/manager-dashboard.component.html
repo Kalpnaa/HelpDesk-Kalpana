@@ -2,7 +2,6 @@
 
   <div class="page-header">
     <div>
-      <h1>Manager Dashboard</h1>
       <p>View and assign support tickets to agents.</p>
     </div>
 
@@ -25,7 +24,7 @@
     <table>
       <thead>
         <tr>
-          <th>Ticket No.</th>
+
           <th>Title</th>
           <th>Customer</th>
           <th>Category</th>
@@ -40,7 +39,7 @@
       <tbody>
         <tr *ngFor="let ticket of tickets">
 
-          <td>{{ ticket.ticketNumber }}</td>
+          
           <td>{{ ticket.title }}</td>
           <td>{{ ticket.createdByName }}</td>
           <td>{{ ticket.categoryName }}</td>
@@ -58,6 +57,8 @@
           </td>
 
           <td>
+
+            
             <div class="assign-controls">
               <select
                 [(ngModel)]="selectedAgents[ticket.id]"

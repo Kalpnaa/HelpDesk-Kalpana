@@ -16,6 +16,7 @@ import {  ManagerDashboardComponent} from './pages/manager/manager-dashboard/man
 import { AdminDashboardComponent } from './pages/admin/admin-dashboard/admin-dashboard.component';
 import { AdminUsersComponent } from './pages/admin/admin-users/admin-users.component';
 import { CreateUserComponent } from './pages/admin/create-user/create-user.component';
+import { AdminTicketComponent } from './pages/admin/admin-tickets/admin-ticket.component';
 export const routes: Routes = [
   {
     path: 'register',
@@ -68,6 +69,11 @@ export const routes: Routes = [
 {
   path: 'manager/tickets',
   component: ManagerTicketsComponent,
+  canActivate: [authGuard, roleGuard(['Manager', 'Admin'])]
+},
+{
+  path: 'admin/tickets',
+  component: AdminTicketComponent,
   canActivate: [authGuard, roleGuard(['Manager', 'Admin'])]
 },
 {
