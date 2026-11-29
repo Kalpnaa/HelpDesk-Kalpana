@@ -1,109 +1,222 @@
 
-.ticket-container {
-  max-width: 700px;
-  margin: 40px auto;
-  padding: 30px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+:host {
+  display: block;
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: #f8f5ef;
+  box-sizing: border-box;
 }
 
+/* Main Container */
+
+.ticket-container {
+  width: 100%;
+  max-width: 760px;
+  margin: 10px auto;
+  padding: 35px 38px;
+  background: #ffffff;
+  border: 1px solid #e8e2ec;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(48, 43, 56, 0.06);
+  box-sizing: border-box;
+}
+
+/* Header */
+
 .ticket-header {
-  margin-bottom: 25px;
+  margin-bottom: 30px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #eee9f1;
 
   h2 {
-    margin-bottom: 8px;
-    color: #1f2937;
+    margin: 0 0 9px;
+    color: #403352;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
   }
 
   p {
-    color: #6b7280;
     margin: 0;
+    color: #918a96;
+    font-size: 13px;
+    line-height: 1.6;
   }
 }
+
+/* Form */
 
 .ticket-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 
   label {
-    font-weight: 600;
-    color: #374151;
+    color: #403352;
+    font-size: 13px;
+    font-weight: 700;
   }
 
   input,
   textarea,
   select {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 15px;
-    box-sizing: border-box;
-    font-family: inherit;
-  }
-
-  input:focus,
-  textarea:focus,
-  select:focus {
+    padding: 13px 14px;
+    border: 1px solid #e2dce8;
+    border-radius: 8px;
     outline: none;
-    border-color: #2563eb;
+    background: #fdfcfe;
+    color: #403352;
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+
+    &::placeholder {
+      color: #aaa3b0;
+    }
+
+    &:hover {
+      border-color: #c8b9d9;
+    }
+
+    &:focus {
+      border-color: #8b70ae;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(139, 112, 174, 0.12);
+    }
   }
 
   textarea {
+    min-height: 135px;
     resize: vertical;
+    line-height: 1.6;
+  }
+
+  select {
+    cursor: pointer;
   }
 
   small {
-    color: #dc2626;
-    font-size: 13px;
+    color: #c03950;
+    font-size: 11px;
+    font-weight: 500;
   }
 }
 
-button {
-  padding: 13px;
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
+/* Submit Button */
 
-  &:hover {
-    background: #1d4ed8;
+.ticket-form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #514268;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #403352;
+    box-shadow: 0 5px 14px rgba(81, 66, 104, 0.2);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
   }
 
   &:disabled {
-    background: #9ca3af;
+    background: #aaa2b3;
     cursor: not-allowed;
+    opacity: 0.8;
   }
 }
 
+/* Success and Error Messages */
+
+.success-message,
+.error-message {
+  margin-bottom: 20px;
+  padding: 13px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .success-message {
-  padding: 12px;
-  margin-bottom: 15px;
-  background: #dcfce7;
-  color: #166534;
-  border-radius: 6px;
+  border: 1px solid #c9e8d5;
+  background: #edf8f1;
+  color: #216b45;
 }
 
 .error-message {
-  padding: 12px;
-  margin-bottom: 15px;
-  background: #fee2e2;
-  color: #991b1b;
-  border-radius: 6px;
+  border: 1px solid #f0cbd1;
+  background: #fff0f1;
+  color: #a52b42;
 }
 
+/* Loading */
+
 .loading-message {
-  color: #6b7280;
-  padding: 15px 0;
+  padding: 22px 15px;
+  border: 1px solid #e8e2ec;
+  border-radius: 8px;
+  background: #faf8fc;
+  color: #725995;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+  :host {
+    padding: 20px 13px;
+  }
+
+  .ticket-container {
+    margin: 5px auto;
+    padding: 24px 18px;
+    border-radius: 12px;
+  }
+
+  .ticket-header {
+    margin-bottom: 23px;
+
+    h2 {
+      font-size: 21px;
+    }
+
+    p {
+      font-size: 12px;
+    }
+  }
+
+  .ticket-form {
+    gap: 19px;
+  }
+
+  .form-group {
+    input,
+    textarea,
+    select {
+      padding: 12px;
+      font-size: 13px;
+    }
+  }
 }
