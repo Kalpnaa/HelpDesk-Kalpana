@@ -1,0 +1,189 @@
+<p>create-categories works!</p>
+
+<div class="categories-page">
+
+  <div class="page-header">
+    <div>
+      <span class="page-label">ADMINISTRATION</span>
+      <h1>Category Management</h1>
+      <p>Manage the categories customers can select when raising tickets.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadCategories()"
+      [disabled]="isLoading">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="message success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="message error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="content-grid">
+
+    <!-- Add / Edit Category Form -->
+    <section class="form-card">
+
+      <div class="card-heading">
+        <div>
+          <span class="section-label">
+            {{ editingCategoryId !== null ? 'UPDATE CATEGORY' : 'NEW CATEGORY' }}
+          </span>
+
+          <h2>
+            {{ editingCategoryId !== null ? 'Edit Category' : 'Add Category' }}
+          </h2>
+
+          <p>
+            {{
+              editingCategoryId !== null
+                ? 'Update the selected category details.'
+                : 'Create a category for organizing support tickets.'
+            }}
+          </p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="saveCategory()" #categoryNgForm="ngForm">
+
+        <div class="form-group">
+          <label for="categoryName">Category Name <span>*</span></label>
+
+          <input
+            type="text"
+            id="categoryName"
+            name="name"
+            [(ngModel)]="categoryForm.name"
+            placeholder="e.g. IT Support"
+            minlength="2"
+            maxlength="100"
+            required
+          />
+
+          <small>Enter a name between 2 and 100 characters.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="categoryDescription">Description</label>
+
+          <textarea
+            id="categoryDescription"
+            name="description"
+            [(ngModel)]="categoryForm.description"
+            placeholder="Describe what types of issues belong to this category..."
+            maxlength="500"
+            rows="5"
+          ></textarea>
+
+          <small>Maximum 500 characters.</small>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="primary-btn"
+            [disabled]="isSaving || categoryNgForm.invalid">
+
+            {{
+              isSaving
+                ? 'Saving...'
+                : editingCategoryId !== null
+                  ? 'Update Category'
+                  : 'Create Category'
+            }}
+          </button>
+
+          <button
+            *ngIf="editingCategoryId !== null"
+            type="button"
+            class="cancel-btn"
+            (click)="cancelEdit()"
+            [disabled]="isSaving">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- Category List -->
+    <section class="list-card">
+
+      <div class="list-heading">
+        <div>
+          <span class="section-label">CATEGORY DIRECTORY</span>
+          <h2>Existing Categories</h2>
+          <p>Categories currently available to customers.</p>
+        </div>
+
+        <span class="category-count">
+          {{ categories.length }}
+        </span>
+      </div>
+
+      <div *ngIf="isLoading" class="state-message">
+        Loading categories...
+      </div>
+
+      <div *ngIf="!isLoading && categories.length === 0"
+        class="empty-state">
+
+        <div class="empty-icon">▤</div>
+        <h3>No categories yet</h3>
+        <p>Create your first category using the form.</p>
+      </div>
+
+      <div class="category-list"
+        *ngIf="!isLoading && categories.length > 0">
+
+        <div class="category-item" *ngFor="let category of categories">
+
+          <div class="category-info">
+            <div class="category-icon">▤</div>
+
+            <div class="category-details">
+              <h3>{{ category.name }}</h3>
+
+              <p>
+                {{ category.description || 'No description provided.' }}
+              </p>
+
+              <span class="active-status">
+                <span class="status-dot"></span>
+                Active
+              </span>
+            </div>
+          </div>
+
+          <div class="category-actions">
+
+            <button
+              class="edit-btn"
+              type="button"
+              (click)="editCategory(category)">
+              Edit
+            </button>
+
+            <button
+              class="deactivate-btn"
+              type="button"
+              (click)="deactivateCategory(category)">
+              Deactivate
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

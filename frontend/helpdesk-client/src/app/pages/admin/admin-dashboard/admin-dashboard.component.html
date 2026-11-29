@@ -26,8 +26,12 @@
         <span>＋</span>
         Create User
       </a>
+      <a routerLink="/admin/categories" routerLinkActive="active" class="nav-item" class="sidebar-link">
+        <span>▤</span>
+        Category Management
+      </a>
       <a
-        routerLink="/manager/tickets"
+        routerLink="/admin/tickets"
         routerLinkActive="active"
         class="sidebar-link"
       >
@@ -78,7 +82,7 @@
       <div class="welcome-section">
         <div>
           <p class="welcome-label">SYSTEM OVERVIEW</p>
-          <h1>Welcome back, {{ currentUser?.fullName || "Admin" }}!</h1>
+          <h1>Welcome back, {{ currentUser?.fullName }}!</h1>
           <p>Monitor your organization's support activity from here.</p>
         </div>
 
@@ -190,7 +194,7 @@
             <p>Latest support requests across the organization.</p>
           </div>
 
-          <a routerLink="/manager/tickets" class="view-all">
+          <a routerLink="/admin/tickets" class="view-all">
             View All Tickets →
           </a>
         </div>
@@ -269,7 +273,7 @@
             </p>
           </div>
 
-          <a routerLink="/manager/tickets"> Manage Tickets → </a>
+          <a routerLink="/admin/tickets"> Manage Tickets → </a>
         </div>
       </ng-container>
     </section>
