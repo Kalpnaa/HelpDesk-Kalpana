@@ -17,6 +17,8 @@ import { AdminDashboardComponent } from './pages/admin/admin-dashboard/admin-das
 import { AdminUsersComponent } from './pages/admin/admin-users/admin-users.component';
 import { CreateUserComponent } from './pages/admin/create-user/create-user.component';
 import { AdminTicketComponent } from './pages/admin/admin-tickets/admin-ticket.component';
+import { CreateCategoriesComponent } from './pages/admin/create-categories/create-categories.component';
+
 export const routes: Routes = [
   {
     path: 'register',
@@ -90,6 +92,12 @@ export const routes: Routes = [
 {
   path: 'admin/create-user',
   component: CreateUserComponent,
+  canActivate: [authGuard, roleGuard],
+  data: { roles: ['Admin'] }
+},
+{
+  path: 'admin/categories',
+  component: CreateCategoriesComponent,
   canActivate: [authGuard, roleGuard],
   data: { roles: ['Admin'] }
 },

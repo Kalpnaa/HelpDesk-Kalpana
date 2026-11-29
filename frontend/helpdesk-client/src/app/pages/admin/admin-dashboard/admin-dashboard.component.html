@@ -26,6 +26,10 @@
         <span>＋</span>
         Create User
       </a>
+      <a routerLink="/admin/categories" routerLinkActive="active" class="nav-item" class="sidebar-link">
+        <span>▤</span>
+        Category Management
+      </a>
       <a
         routerLink="/admin/tickets"
         routerLinkActive="active"
@@ -78,7 +82,7 @@
       <div class="welcome-section">
         <div>
           <p class="welcome-label">SYSTEM OVERVIEW</p>
-          <h1>Welcome back, {{ currentUser?.fullName  }}!</h1>
+          <h1>Welcome back, {{ currentUser?.fullName }}!</h1>
           <p>Monitor your organization's support activity from here.</p>
         </div>
 
