@@ -1,6 +1,9 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+
+import { environment } from '../../environments/environment';
 
 import {
   Category,
@@ -12,7 +15,8 @@ import {
   providedIn: 'root',
 })
 export class TicketService {
-  private apiUrl = 'http://localhost:5029/api';
+
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
@@ -52,14 +56,16 @@ export class TicketService {
     );
   }
 
-  getAgents() {
-  return this.http.get<any[]>(`${this.apiUrl}/User/agents`);
-}
+  // Get all agents
+  getAgents(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/User/agents`);
+  }
 
-assignTicket(ticketId: number, assignedToId: number) {
-  return this.http.put(
-    `${this.apiUrl}/Tickets/${ticketId}/assign`,
-    { assignedToId }
-  );
-}
+  // Manager assigns a ticket to an agent
+  assignTicket(ticketId: number, assignedToId: number): Observable<any> {
+    return this.http.put(
+      `${this.apiUrl}/Tickets/${ticketId}/assign`,
+      { assignedToId }
+    );
+  }
 }

@@ -12,6 +12,13 @@
 
   <div *ngIf="errorMessage" class="error-message">
     {{ errorMessage }}
+
+    <!-- Backend validation errors -->
+    <ul *ngIf="backendValidationErrors.length > 0">
+      <li *ngFor="let error of backendValidationErrors">
+        {{ error }}
+      </li>
+    </ul>
   </div>
 
   <div *ngIf="loading" class="loading-message">
@@ -40,8 +47,12 @@
         Title is required.
       </small>
 
-      <small *ngIf="ticketForm.get('title')?.hasError('minlength')">
+      <small *ngIf="ticketForm.get('title')?.touched && ticketForm.get('title')?.hasError('minlength')">
         Title must contain at least 5 characters.
+      </small>
+
+      <small *ngIf="ticketForm.get('title')?.touched && ticketForm.get('title')?.hasError('maxlength')">
+        Title cannot exceed 150 characters.
       </small>
     </div>
 
@@ -60,8 +71,12 @@
         Description is required.
       </small>
 
-      <small *ngIf="ticketForm.get('description')?.hasError('minlength')">
+      <small *ngIf="ticketForm.get('description')?.touched && ticketForm.get('description')?.hasError('minlength')">
         Description must contain at least 10 characters.
+      </small>
+
+      <small *ngIf="ticketForm.get('description')?.touched && ticketForm.get('description')?.hasError('maxlength')">
+        Description cannot exceed 2000 characters.
       </small>
     </div>
 

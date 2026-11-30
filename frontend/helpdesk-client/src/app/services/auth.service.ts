@@ -1,6 +1,10 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+
+import { environment } from '../../environments/environment';
+
 import {
   RegisterRequest,
   RegisterResponse,
@@ -8,35 +12,43 @@ import {
   LoginResponse,
   UserProfile,
   UserData
-} from '.././models/auth.model';
+} from '../models/auth.model';
+
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:5029/api/auth';
+
+  private apiUrl = `${environment.apiUrl}/auth`;
+
+  private userKey = 'currentUser';
+
   constructor(private http: HttpClient) {}
 
   register(data: RegisterRequest): Observable<RegisterResponse> {
-    return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, data);
+    return this.http.post<RegisterResponse>(
+      `${this.apiUrl}/register`,
+      data
+    );
   }
 
- login(data: LoginRequest): Observable<LoginResponse> {
-  return this.http.post<LoginResponse>(
-    `${this.apiUrl}/login`,
-    data
-  ).pipe(
-    tap(response => {
-      this.saveToken(response.token);
+  login(data: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
+      `${this.apiUrl}/login`,
+      data
+    ).pipe(
+      tap(response => {
+        this.saveToken(response.token);
 
-      this.saveUser({
-        id: response.id,
-        fullName: response.fullName,
-        email: response.email,
-        role: response.role
-      });
-    })
-  );
-}
+        this.saveUser({
+          id: response.id,
+          fullName: response.fullName,
+          email: response.email,
+          role: response.role
+        });
+      })
+    );
+  }
 
   saveToken(token: string): void {
     sessionStorage.setItem('token', token);
@@ -62,8 +74,6 @@ export class AuthService {
   getCurrentUser(): Observable<UserProfile> {
     return this.http.get<UserProfile>(`${this.apiUrl}/me`);
   }
-
-  private userKey = 'currentUser';
 
   saveUser(user: UserData): void {
     sessionStorage.setItem(this.userKey, JSON.stringify(user));

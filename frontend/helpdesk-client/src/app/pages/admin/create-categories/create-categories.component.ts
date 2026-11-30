@@ -2,14 +2,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 
-interface Category {
-  id: number;
-  name: string;
-  description: string | null;
-  isActive: boolean;
-}
+import { CategoryService } from '../../../services/category.service';
+
+import {
+  Category,
+  CreateCategoryRequest
+} from '../../../models/category.model';
 
 @Component({
   selector: 'app-create-categories',
@@ -19,8 +19,6 @@ interface Category {
   styleUrl: './create-categories.component.scss'
 })
 export class CreateCategoriesComponent implements OnInit {
-
-  private apiUrl = 'http://localhost:5029/api/Categories';
 
   categories: Category[] = [];
 
@@ -37,17 +35,18 @@ export class CreateCategoriesComponent implements OnInit {
   successMessage = '';
   errorMessage = '';
 
-  constructor(private http: HttpClient) {}
+  constructor(private categoryService: CategoryService) {}
 
   ngOnInit(): void {
     this.loadCategories();
   }
 
+  // Load all categories
   loadCategories(): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.http.get<Category[]>(this.apiUrl).subscribe({
+    this.categoryService.getCategories().subscribe({
       next: (response) => {
         this.categories = response;
         this.isLoading = false;
@@ -62,6 +61,7 @@ export class CreateCategoriesComponent implements OnInit {
     });
   }
 
+  // Create or update a category
   saveCategory(): void {
     this.successMessage = '';
     this.errorMessage = '';
@@ -79,7 +79,7 @@ export class CreateCategoriesComponent implements OnInit {
       return;
     }
 
-    const categoryData = {
+    const categoryData: CreateCategoryRequest = {
       name,
       description: description || null
     };
@@ -87,8 +87,8 @@ export class CreateCategoriesComponent implements OnInit {
     this.isSaving = true;
 
     if (this.editingCategoryId !== null) {
-      this.http.put(
-        `${this.apiUrl}/${this.editingCategoryId}`,
+      this.categoryService.updateCategory(
+        this.editingCategoryId,
         categoryData
       ).subscribe({
         next: () => {
@@ -106,7 +106,7 @@ export class CreateCategoriesComponent implements OnInit {
       });
 
     } else {
-      this.http.post(this.apiUrl, categoryData).subscribe({
+      this.categoryService.createCategory(categoryData).subscribe({
         next: () => {
           this.successMessage = 'Category created successfully.';
           this.resetForm();
@@ -123,6 +123,7 @@ export class CreateCategoriesComponent implements OnInit {
     }
   }
 
+  // Load category details into the form for editing
   editCategory(category: Category): void {
     this.editingCategoryId = category.id;
 
@@ -137,12 +138,14 @@ export class CreateCategoriesComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // Cancel editing
   cancelEdit(): void {
     this.resetForm();
     this.successMessage = '';
     this.errorMessage = '';
   }
 
+  // Deactivate a category
   deactivateCategory(category: Category): void {
     const confirmed = window.confirm(
       `Are you sure you want to deactivate "${category.name}"?`
@@ -155,9 +158,10 @@ export class CreateCategoriesComponent implements OnInit {
     this.successMessage = '';
     this.errorMessage = '';
 
-    this.http.delete(`${this.apiUrl}/${category.id}`).subscribe({
+    this.categoryService.deactivateCategory(category.id).subscribe({
       next: () => {
         this.successMessage = 'Category deactivated successfully.';
+
         this.categories = this.categories.filter(
           item => item.id !== category.id
         );
@@ -175,6 +179,7 @@ export class CreateCategoriesComponent implements OnInit {
     });
   }
 
+  // Reset the category form
   resetForm(): void {
     this.categoryForm = {
       name: '',
@@ -185,10 +190,12 @@ export class CreateCategoriesComponent implements OnInit {
     this.isSaving = false;
   }
 
+  // Handle API errors
   private getErrorMessage(
     error: HttpErrorResponse,
     fallback: string
   ): string {
+
     if (error.status === 409) {
       return 'A category with this name already exists.';
     }

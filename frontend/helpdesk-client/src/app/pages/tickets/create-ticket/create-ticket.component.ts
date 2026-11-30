@@ -1,6 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   FormBuilder,
   FormGroup,
@@ -38,6 +39,9 @@ export class CreateTicketComponent implements OnInit {
   submitting = false;
   successMessage = '';
   errorMessage = '';
+
+  // Stores validation errors returned by the backend
+  backendValidationErrors: string[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -88,6 +92,7 @@ export class CreateTicketComponent implements OnInit {
     this.submitting = true;
     this.successMessage = '';
     this.errorMessage = '';
+    this.backendValidationErrors = [];
 
     this.ticketService.createTicket(this.ticketForm.value).subscribe({
       next: (response) => {
@@ -95,6 +100,7 @@ export class CreateTicketComponent implements OnInit {
           `Ticket ${response.ticketNumber} created successfully!`;
 
         this.submitting = false;
+
         this.ticketForm.reset({
           title: '',
           description: '',
@@ -102,10 +108,57 @@ export class CreateTicketComponent implements OnInit {
           priority: 'Medium'
         });
       },
-      error: () => {
-        this.errorMessage = 'Unable to create ticket. Please try again.';
+      error: (error: HttpErrorResponse) => {
+        this.handleSubmitError(error);
         this.submitting = false;
       }
     });
+  }
+
+  // Extract and display backend validation errors
+  private handleSubmitError(error: HttpErrorResponse): void {
+
+    if (error.status === 400) {
+      const validationErrors = error.error?.errors;
+
+      if (validationErrors && typeof validationErrors === 'object') {
+        this.backendValidationErrors = Object.entries(validationErrors)
+          .flatMap(([field, messages]) => {
+            const messageList = Array.isArray(messages)
+              ? messages
+              : [messages];
+
+            return messageList.map(
+              message => `${field}: ${message}`
+            );
+          });
+      }
+
+      if (this.backendValidationErrors.length > 0) {
+        this.errorMessage = 'Please correct the following errors:';
+        return;
+      }
+
+      this.errorMessage =
+        error.error?.detail ||
+        error.error?.title ||
+        'The submitted ticket details are invalid.';
+
+      return;
+    }
+
+    if (error.status === 401) {
+      this.errorMessage = 'Your session has expired. Please log in again.';
+      return;
+    }
+
+    if (error.status === 403) {
+      this.errorMessage = 'You do not have permission to create a ticket.';
+      return;
+    }
+
+    this.errorMessage =
+      error.error?.detail ||
+      'Unable to create ticket. Please try again.';
   }
 }
