@@ -1421,3 +1421,22 @@ HelpDesk provides a centralized IT support ticket management system where:
 The Angular frontend communicates with the ASP.NET Core Web API through REST APIs, while SQL Server stores application data.
 
 The application uses JWT authentication, role-based authorization, Entity Framework Core, DTO-based API communication and centralized error handling to maintain a structured and secure implementation.
+
+
+
+
+# phase -2 
+
+## Module 1 – Angular API Configuration & Integration
+First
+
+Branch: feature/api-configuration
+
+Topics
+- Angular environment files.
+- Centralized API base URL.
+- One service per feature.
+- Typed models matching API responses.
+- CategoryService instead of direct HttpClient calls in the component.
+- Displaying server-side validation errors on forms.
+  Expected result: Cleaner and more maintainable Angular API integration.

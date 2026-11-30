@@ -1,6 +1,9 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+
+import { environment } from '../../environments/environment';
 import { UserResponse } from '../models/user.model';
 
 export interface CreateUserRequest {
@@ -15,7 +18,7 @@ export interface CreateUserRequest {
 })
 export class UserService {
 
-  private apiUrl = 'http://localhost:5029/api/User';
+  private apiUrl = `${environment.apiUrl}/User`;
 
   constructor(private http: HttpClient) {}
 
