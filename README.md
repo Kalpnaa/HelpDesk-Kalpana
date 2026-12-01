@@ -1440,3 +1440,30 @@ Topics
 - CategoryService instead of direct HttpClient calls in the component.
 - Displaying server-side validation errors on forms.
   Expected result: Cleaner and more maintainable Angular API integration.
+
+  ## module 2 -  implement automatic logout and session handling
+  
+Enhanced the Angular HTTP authentication interceptor.
+
+Automatically attaches JWT tokens to protected API requests.
+
+Added HTTP 401 Unauthorized error handling using RxJS catchError.
+
+Automatically logs out users when an invalid or expired token is detected.
+
+Clears the JWT token and stored user information from session storage.
+
+Redirects users to the login page after session expiration.
+
+Excludes login and registration requests from automatic logout handling.
+
+Preserves the existing session when HTTP 403 Forbidden responses occur.
+
+## Module 3 – Backend Unit Testing with xUnit.
+
+Create a separate xUnit test project.
+Understand [Fact] and [Theory].
+Learn the Arrange–Act–Assert (AAA) pattern.
+Write unit tests for HelpDesk service methods.
+Test successful scenarios and failure cases.
+run tests using the .NET CLI.
