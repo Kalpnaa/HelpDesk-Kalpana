@@ -1467,3 +1467,12 @@ Learn the Arrange–Act–Assert (AAA) pattern.
 Write unit tests for HelpDesk service methods.
 Test successful scenarios and failure cases.
 run tests using the .NET CLI.
+
+## module 4 - mocking and code coverage
+
+Inspect existing controllers and interfaces.
+Install Moq and coverage packages.
+Select a suitable controller.
+Write controller unit tests using mocked services.
+Test success, failure, and not-found scenarios.Verify method calls.
+Generate and understand the coverage report.

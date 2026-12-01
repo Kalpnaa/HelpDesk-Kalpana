@@ -1,3 +1,6 @@
+
+using System.Text.Json;
+using HelpDesk.Api.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HelpDesk.Api.Middleware;
@@ -27,12 +30,14 @@ public class GlobalExceptionMiddleware
                 exception,
                 "An unexpected error occurred while processing the request.");
 
+            // If the response has already started, it cannot be replaced.
             if (context.Response.HasStarted)
             {
                 throw;
             }
 
             context.Response.Clear();
+
             context.Response.StatusCode =
                 StatusCodes.Status500InternalServerError;
 
@@ -49,7 +54,9 @@ public class GlobalExceptionMiddleware
 
             context.Response.ContentType = "application/problem+json";
 
-            await context.Response.WriteAsJsonAsync(problemDetails);
+            var jsonResponse = JsonSerializer.Serialize(problemDetails);
+
+            await context.Response.WriteAsync(jsonResponse);
         }
     }
 }
