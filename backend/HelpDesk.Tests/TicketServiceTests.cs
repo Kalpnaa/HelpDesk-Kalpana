@@ -108,7 +108,7 @@ public class TicketServiceTests
         Assert.Equal(customer.Id, result.CreatedById);
         Assert.Equal(category.Id, result.CategoryId);
         Assert.StartsWith("HD-", result.TicketNumber);
-        Assert.NotNull(result.CreatedAt);
+        Assert.True(result.CreatedAt > DateTime.MinValue);
     }
 
     // 2. Reject ticket creation for an inactive category
