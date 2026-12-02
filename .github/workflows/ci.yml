@@ -1,0 +1,64 @@
+
+name: HelpDesk CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend Build and Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore backend/HelpDesk.slnx
+
+      - name: Build backend
+        run: dotnet build backend/HelpDesk.slnx --no-restore --configuration Release
+
+      - name: Run backend tests
+        run: dotnet test backend/HelpDesk.slnx --no-build --configuration Release
+
+  frontend:
+    name: Frontend Build and Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: npm
+          cache-dependency-path: frontend/helpdesk-client/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend/helpdesk-client
+        run: npm ci
+
+      - name: Run Angular unit tests
+        working-directory: frontend/helpdesk-client
+        run: npm test -- --watch=false --browsers=ChromeHeadless
+
+      - name: Build Angular application
+        working-directory: frontend/helpdesk-client
+        run: npm run build
