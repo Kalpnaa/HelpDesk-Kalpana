@@ -256,21 +256,21 @@ describe('AgentDashboardComponent', () => {
   });
 
   // 14. Ticket loading error
-  it('should display an error message when loading assigned tickets fails', () => {
-    spyOn(console, 'error');
+ // 14. Ticket loading error
+it('should display an error message when loading assigned tickets fails', () => {
 
-    ticketServiceSpy.getAssignedTickets.and.returnValue(
-      throwError(() => new Error('Server error'))
-    );
+  ticketServiceSpy.getAssignedTickets.and.returnValue(
+    throwError(() => new Error('Server error'))
+  );
 
-    component.loadAssignedTickets();
+  component.loadAssignedTickets();
 
-    expect(component.errorMessage).toBe(
-      'Unable to load assigned tickets. Please try again.'
-    );
-    expect(component.loading).toBeFalse();
-    expect(console.error).toHaveBeenCalled();
-  });
+  expect(component.errorMessage).toBe(
+    'Unable to load assigned tickets. Please try again.'
+  );
+
+  expect(component.loading).toBeFalse();
+});
 
   // 15. Retry ticket loading
   it('should clear the previous error when loading tickets again', () => {

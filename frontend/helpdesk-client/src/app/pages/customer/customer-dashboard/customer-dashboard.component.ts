@@ -43,8 +43,8 @@ export class CustomerDashboardComponent implements OnInit {
         this.tickets = response;
         this.loading = false;
       },
-      error: (error) => {
-        console.error('Unable to load tickets:', error);
+      error: () => {
+        
         this.errorMessage = 'Unable to load your tickets. Please try again.';
         this.loading = false;
       }

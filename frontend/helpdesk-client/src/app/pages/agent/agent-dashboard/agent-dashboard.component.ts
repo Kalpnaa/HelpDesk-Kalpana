@@ -42,8 +42,8 @@ export class AgentDashboardComponent implements OnInit {
         this.tickets = response;
         this.loading = false;
       },
-      error: (error) => {
-        console.error('Unable to load assigned tickets:', error);
+      error: () => {
+     
         this.errorMessage = 'Unable to load assigned tickets. Please try again.';
         this.loading = false;
       }

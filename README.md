@@ -1499,3 +1499,5 @@ Configure Angular tests and production build.
 
 ## module 1 - backend logging
 Enhanced backend logging to improve application monitoring, debugging, and error tracking.
+
+## module 2 - global Angular error handling and notifications
