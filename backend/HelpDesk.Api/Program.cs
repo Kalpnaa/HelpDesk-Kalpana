@@ -15,6 +15,14 @@ using System.Text.Json.Serialization;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpLogging(options =>
+{
+    options.LoggingFields =
+        Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestMethod |
+        Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPath |
+        Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponseStatusCode |
+        Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.Duration;
+});
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT Key is not configured.");
@@ -102,8 +110,9 @@ builder.Services.AddSwaggerGen(options =>
 
 
 var app = builder.Build();
-
+var logger = app.Services.GetRequiredService<ILogger<Program>>();
 app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseHttpLogging();
 await DbSeeder.SeedInitialAdminAsync(app.Services);
 
 app.UseCors("AllowAngular");
@@ -115,7 +124,9 @@ using (var scope = app.Services.CreateScope())
 
     var canConnect = await dbContext.Database.CanConnectAsync();
 
-    Console.WriteLine($"Database connection successful: {canConnect}");
+    logger.LogInformation(
+    "Database connection successful: {CanConnect}",
+    canConnect);
 }
 
 

@@ -1494,3 +1494,8 @@ Running tests and understanding coverage.
 Create CI workflow on feature/github-actions-ci.
 Configure backend build and tests.
 Configure Angular tests and production build.
+
+# phase 3
+
+## module 1 - backend logging
+Enhanced backend logging to improve application monitoring, debugging, and error tracking.

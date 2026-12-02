@@ -27,8 +27,11 @@ public class GlobalExceptionMiddleware
         catch (Exception exception)
         {
             _logger.LogError(
-                exception,
-                "An unexpected error occurred while processing the request.");
+    exception,
+    "An unexpected error occurred. Method: {Method}, Path: {Path}, TraceId: {TraceId}",
+    context.Request.Method,
+    context.Request.Path,
+    context.TraceIdentifier);
 
             // If the response has already started, it cannot be replaced.
             if (context.Response.HasStarted)
