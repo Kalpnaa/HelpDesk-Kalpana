@@ -39,7 +39,7 @@ export class AdminUsersComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error) => {
-        console.error('Error loading users:', error);
+  
         this.errorMessage =
           error.status === 403
             ? 'You are not authorized to view users.'

@@ -46,8 +46,7 @@ export class AdminDashboardComponent implements OnInit {
         this.tickets = response;
         this.loading = false;
       },
-      error: (error) => {
-        console.error('Error loading tickets:', error);
+      error: () => {
         this.errorMessage = 'Unable to load dashboard information.';
         this.loading = false;
       }
@@ -59,8 +58,7 @@ export class AdminDashboardComponent implements OnInit {
         this.agents = response;
         this.agentsError = '';
       },
-      error: (error) => {
-        console.error('Error loading agents:', error);
+      error: () => {
         this.agentsError = 'Unable to load agent information.';
       }
     });
