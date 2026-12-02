@@ -1470,9 +1470,21 @@ run tests using the .NET CLI.
 
 ## module 4 - mocking and code coverage
 
-Inspect existing controllers and interfaces.
-Install Moq and coverage packages.
-Select a suitable controller.
-Write controller unit tests using mocked services.
-Test success, failure, and not-found scenarios.Verify method calls.
-Generate and understand the coverage report.
+Added Moq for mocking dependencies.
+Wrote 10 CategoriesController tests.
+Wrote 20 TicketsController tests.
+Wrote 4 GlobalExceptionMiddleware tests.
+Retained 23 service tests.
+57 tests passed, 0 failed.
+Line coverage: 29.81%.
+Branch coverage: 22.22%.
+Full solution build succeeded.
+
+## module -5 
+Jasmine and Karma fundamentals.
+Angular testing setup and TestBed.
+Unit testing components.
+Unit testing services.
+Mocking dependencies and HTTP requests.
+Testing success and failure scenarios.
+Running tests and understanding coverage.
