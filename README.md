@@ -1480,7 +1480,7 @@ Line coverage: 29.81%.
 Branch coverage: 22.22%.
 Full solution build succeeded.
 
-## module -5 
+## module -5 angular testing
 Jasmine and Karma fundamentals.
 Angular testing setup and TestBed.
 Unit testing components.
@@ -1488,3 +1488,9 @@ Unit testing services.
 Mocking dependencies and HTTP requests.
 Testing success and failure scenarios.
 Running tests and understanding coverage.
+
+## module -6 Github Actions CI
+
+Create CI workflow on feature/github-actions-ci.
+Configure backend build and tests.
+Configure Angular tests and production build.
