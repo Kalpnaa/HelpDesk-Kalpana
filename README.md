@@ -1,5 +1,4 @@
-# HelpDesk 
-
+# HelpDesk
 ## 1. Technology Stack
 
 - **Frontend:** Angular
@@ -36,7 +35,7 @@ The application follows a role-based approach where different users have differe
 
 ---
 
-# 4. Initial Project Setup
+## 4. Initial Project Setup
 
 ## Step 1 – Creating the Backend
 
@@ -248,7 +247,7 @@ The API service handles HTTP requests between Angular and ASP.NET Core.
 
 ---
 
-# 5. General Development Flow
+## 5. General Development Flow
 
 For features involving database changes, we generally follow this sequence:
 
@@ -322,7 +321,7 @@ dotnet ef migrations add InitialAuthentication --project HelpDesk.Api
 
 ---
 
-# 6. Module 1 – Authentication
+## 6. Module 1 – Authentication
 
 Authentication allows users to register and log in to the HelpDesk application.
 
@@ -447,7 +446,7 @@ Verified:
 
 ---
 
-# 7. Module 2 – Authorization
+## 7. Module 2 – Authorization
 
 Authorization determines what an authenticated user is allowed to access or perform.
 
@@ -558,7 +557,7 @@ Verified:
 
 ---
 
-# 8. Global Error Handling and Swagger
+## 8. Global Error Handling and Swagger
 
 ## 8.1 Global Exception Handling
 
@@ -616,7 +615,7 @@ Common HTTP status codes:
 
 ---
 
-# 9. Module 3 – Ticket Management Backend
+## 9. Module 3 – Ticket Management Backend
 
 ## 9.1 Objective
 
@@ -866,7 +865,7 @@ Verified:
 
 ---
 
-# 10. Module 4 – Ticket Management UI
+## 10. Module 4 – Ticket Management UI
 
 ## 10.1 Objective
 
@@ -1196,7 +1195,7 @@ Tested the frontend with the backend running locally.
 
 ---
 
-# 11. Module 5 – Angular UI Integration and Application Completion
+## 11. Module 5 – Angular UI Integration and Application Completion
 
 ## 11.1 Objective
 
@@ -1339,7 +1338,7 @@ After completing the frontend pages and connecting them with the backend:
 
 ---
 
-# 12. Overall Project Workflow
+## 12. Overall Project Workflow
 
 The complete HelpDesk application follows this workflow:
 
@@ -1409,7 +1408,7 @@ Throughout implementation, follow these practices:
 
 ---
 
-# 13. Final Project Outcome
+## 13. Final Project Outcome
 
 HelpDesk provides a centralized IT support ticket management system where:
 
@@ -1422,82 +1421,85 @@ The Angular frontend communicates with the ASP.NET Core Web API through REST API
 
 The application uses JWT authentication, role-based authorization, Entity Framework Core, DTO-based API communication and centralized error handling to maintain a structured and secure implementation.
 
+---
 
+## Phase 2 – Angular Integration, Testing and CI
 
+### Module 1 – Angular API Configuration & Integration
 
-# phase -2 
+**Sequence:** First
 
-## Module 1 – Angular API Configuration & Integration
-First
+**Branch:** `feature/api-configuration`
 
-Branch: feature/api-configuration
+**Topics**
 
-Topics
 - Angular environment files.
 - Centralized API base URL.
 - One service per feature.
 - Typed models matching API responses.
 - CategoryService instead of direct HttpClient calls in the component.
 - Displaying server-side validation errors on forms.
-  Expected result: Cleaner and more maintainable Angular API integration.
 
-  ## module 2 -  implement automatic logout and session handling
-  
+**Expected result:** Cleaner and more maintainable Angular API integration.
+
+### Module 2 – Automatic Logout and Session Handling
+
 Enhanced the Angular HTTP authentication interceptor.
 
-Automatically attaches JWT tokens to protected API requests.
+- Automatically attaches JWT tokens to protected API requests.
 
-Added HTTP 401 Unauthorized error handling using RxJS catchError.
+- Added HTTP 401 Unauthorized error handling using RxJS catchError.
 
-Automatically logs out users when an invalid or expired token is detected.
+- Automatically logs out users when an invalid or expired token is detected.
 
-Clears the JWT token and stored user information from session storage.
+- Clears the JWT token and stored user information from session storage.
 
-Redirects users to the login page after session expiration.
+- Redirects users to the login page after session expiration.
 
-Excludes login and registration requests from automatic logout handling.
+- Excludes login and registration requests from automatic logout handling.
 
-Preserves the existing session when HTTP 403 Forbidden responses occur.
+- Preserves the existing session when HTTP 403 Forbidden responses occur.
 
-## Module 3 – Backend Unit Testing with xUnit.
+### Module 3 – Backend Unit Testing with xUnit.
 
-Create a separate xUnit test project.
-Understand [Fact] and [Theory].
-Learn the Arrange–Act–Assert (AAA) pattern.
-Write unit tests for HelpDesk service methods.
-Test successful scenarios and failure cases.
-run tests using the .NET CLI.
+- Create a separate xUnit test project.
+- Understand [Fact] and [Theory].
+- Learn the Arrange–Act–Assert (AAA) pattern.
+- Write unit tests for HelpDesk service methods.
+- Test successful scenarios and failure cases.
+- run tests using the .NET CLI.
 
-## module 4 - mocking and code coverage
+### Module 4 – Mocking and Code Coverage
 
-Added Moq for mocking dependencies.
-Wrote 10 CategoriesController tests.
-Wrote 20 TicketsController tests.
-Wrote 4 GlobalExceptionMiddleware tests.
-Retained 23 service tests.
-57 tests passed, 0 failed.
-Line coverage: 29.81%.
-Branch coverage: 22.22%.
-Full solution build succeeded.
+- Added Moq for mocking dependencies.
+- Wrote 10 CategoriesController tests.
+- Wrote 20 TicketsController tests.
+- Wrote 4 GlobalExceptionMiddleware tests.
+- Retained 23 service tests.
+- 57 tests passed, 0 failed.
+- Line coverage: 29.81%.
+- Branch coverage: 22.22%.
+- Full solution build succeeded.
 
-## module -5 angular testing
-Jasmine and Karma fundamentals.
-Angular testing setup and TestBed.
-Unit testing components.
-Unit testing services.
-Mocking dependencies and HTTP requests.
-Testing success and failure scenarios.
-Running tests and understanding coverage.
+### Module 5 – Angular Testing
+- Jasmine and Karma fundamentals.
+- Angular testing setup and TestBed.
+- Unit testing components.
+- Unit testing services.
+- Mocking dependencies and HTTP requests.
+- Testing success and failure scenarios.
+- Running tests and understanding coverage.
 
-## module -6 Github Actions CI
+### Module 6 – GitHub Actions CI
 
-Create CI workflow on feature/github-actions-ci.
-Configure backend build and tests.
-Configure Angular tests and production build.
+- Create CI workflow on feature/github-actions-ci.
+- Configure backend build and tests.
+- Configure Angular tests and production build.
 
-# phase 3
+## Phase 3 – Logging and Frontend Error Handling
 
-## module 1 - backend logging
+### Module 1 – Backend Logging
+
 Enhanced backend logging to improve application monitoring, debugging, and error tracking.
 
-## module 2 - global Angular error handling and notifications
+### Module 2 – Global Angular Error Handling and Notifications
