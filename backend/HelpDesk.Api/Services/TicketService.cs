@@ -192,8 +192,15 @@ public class TicketService : ITicketService
             CreatedByName = ticket.CreatedBy.FullName,
             AssignedToId = ticket.AssignedToId,
             AssignedToName = ticket.AssignedTo?.FullName,
-            CreatedAt = ticket.CreatedAt,
-            UpdatedAt = ticket.UpdatedAt
+            CreatedAt = DateTime.SpecifyKind(
+    ticket.CreatedAt,
+    DateTimeKind.Utc),
+
+            UpdatedAt = ticket.UpdatedAt.HasValue
+    ? DateTime.SpecifyKind(
+        ticket.UpdatedAt.Value,
+        DateTimeKind.Utc)
+    : null
         };
     }
 }

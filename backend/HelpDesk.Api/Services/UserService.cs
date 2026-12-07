@@ -64,9 +64,9 @@ public class UserService : IUserService
             })
             .ToListAsync();
     }
-    public async Task<List<UserResponseDto>> GetAllUsersAsync()
+   public async Task<List<UserResponseDto>> GetAllUsersAsync()
 {
-    return await _context.Users
+    var users = await _context.Users
         .OrderBy(user => user.Role)
         .ThenBy(user => user.FullName)
         .Select(user => new UserResponseDto
@@ -78,5 +78,16 @@ public class UserService : IUserService
             CreatedAt = user.CreatedAt
         })
         .ToListAsync();
+
+    // Database datetime2 values do not retain DateTime.Kind.
+    // Restore UTC before returning the response.
+    foreach (var user in users)
+    {
+        user.CreatedAt = DateTime.SpecifyKind(
+            user.CreatedAt,
+            DateTimeKind.Utc);
+    }
+
+    return users;
 }
 }
