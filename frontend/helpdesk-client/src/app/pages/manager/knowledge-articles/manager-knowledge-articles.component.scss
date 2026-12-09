@@ -1,0 +1,301 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f8f6f4;
+}
+
+.review-page {
+  max-width: 1500px;
+  margin: auto;
+  padding: 35px;
+  color: #30213d;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+
+  h1 {
+    margin: 7px 0;
+    font-size: 27px;
+  }
+
+  p:last-child {
+    color: #8c8292;
+    font-size: 13px;
+  }
+}
+
+.eyebrow {
+  color: #9275a8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.section-card {
+  padding: 22px;
+  border: 1px solid #eee8f0;
+  border-radius: 12px;
+  background: white;
+}
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.list-heading,
+.editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  h2 {
+    color: #3a2a45;
+    font-size: 16px;
+  }
+}
+
+.list-heading > span {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #eee7f4;
+  color: #684b7d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.article-option {
+  display: block;
+  width: 100%;
+  padding: 15px 12px;
+  border: 0;
+  border-top: 1px solid #f0ecf2;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+
+  strong,
+  span,
+  small {
+    display: block;
+  }
+
+  strong {
+    color: #493755;
+    font-size: 12px;
+  }
+
+  span {
+    margin-top: 6px;
+    color: #918698;
+    font-size: 10px;
+  }
+
+  small {
+    width: fit-content;
+    margin-top: 9px;
+    padding: 4px 8px;
+    border-radius: 15px;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  &:hover,
+  &.selected {
+    background: #f5f0f8;
+  }
+
+  &.selected {
+    box-shadow: inset 3px 0 #76558f;
+  }
+}
+
+.draft {
+  background: #fff2df;
+  color: #bd8339;
+}
+
+.rejected {
+  background: #fde8e8;
+  color: #c24c4c;
+}
+
+.approved {
+  background: #e5f4eb;
+  color: #47875f;
+}
+
+.status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.form-field {
+  margin-bottom: 17px;
+
+  label {
+    display: block;
+    margin-bottom: 7px;
+    color: #493755;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #ded4e5;
+    border-radius: 7px;
+    outline: none;
+    color: #403352;
+    font: inherit;
+    font-size: 12px;
+    box-sizing: border-box;
+    resize: vertical;
+
+    &:focus {
+      border-color: #9275a8;
+      box-shadow: 0 0 0 2px #eee7f4;
+    }
+  }
+
+  small {
+    display: block;
+    margin-top: 5px;
+    color: #918698;
+    font-size: 10px;
+  }
+}
+
+.secondary-button,
+.save-button,
+.approve-button,
+.reject-button {
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+  }
+}
+
+.secondary-button {
+  border: 1px solid #ded4e5;
+  background: white;
+  color: #624775;
+}
+
+.save-button,
+.approve-button {
+  background: #684b7d;
+  color: white;
+
+  &:hover {
+    background: #503762;
+  }
+}
+
+.reject-button {
+  background: #fde8e8;
+  color: #b94b4b;
+
+  &:hover {
+    background: #f9dada;
+  }
+}
+
+.review-divider {
+  height: 1px;
+  margin: 23px 0;
+  background: #eee8f0;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.review-note {
+  margin-top: 17px;
+  color: #918698;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.empty-message,
+.message-card {
+  padding: 25px 10px;
+  color: #918698;
+  font-size: 12px;
+  text-align: center;
+}
+
+.empty-editor {
+  display: grid;
+  min-height: 300px;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+
+  h2 {
+    margin: 10px 0;
+    color: #493755;
+    font-size: 16px;
+  }
+
+  p {
+    color: #918698;
+    font-size: 12px;
+  }
+}
+
+.empty-icon {
+  color: #a58bb8;
+  font-size: 32px;
+}
+
+.alert {
+  margin-bottom: 15px;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 12px;
+
+  &.success {
+    background: #e5f4eb;
+    color: #47875f;
+  }
+
+  &.error {
+    background: #fde8e8;
+    color: #b94b4b;
+  }
+}
+
+@media (max-width: 850px) {
+  .review-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .review-page {
+    padding: 20px;
+  }
+}

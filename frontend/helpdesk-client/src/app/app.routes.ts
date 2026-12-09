@@ -18,6 +18,10 @@ import { AdminUsersComponent } from './pages/admin/admin-users/admin-users.compo
 import { CreateUserComponent } from './pages/admin/create-user/create-user.component';
 import { AdminTicketComponent } from './pages/admin/admin-tickets/admin-ticket.component';
 import { CreateCategoriesComponent } from './pages/admin/create-categories/create-categories.component';
+import { AgentKnowledgeArticlesComponent } from './pages/agent/knowledge-articles/agent-knowledge-articles.component';
+import { ManagerKnowledgeArticlesComponent } from './pages/manager/knowledge-articles/manager-knowledge-articles.component';
+import { KnowledgeBaseComponent } from './pages/knowledge-base/knowledge-base.component';
+
 
 export const routes: Routes = [
   {
@@ -100,6 +104,21 @@ export const routes: Routes = [
   component: CreateCategoriesComponent,
   canActivate: [authGuard, roleGuard],
   data: { roles: ['Admin'] }
+},
+{
+  path: 'agent/knowledge-articles',
+  component: AgentKnowledgeArticlesComponent,
+  canActivate: [authGuard, roleGuard(['Agent'])]
+},
+{
+  path: 'manager/knowledge-articles',
+  component: ManagerKnowledgeArticlesComponent,
+  canActivate: [authGuard, roleGuard(['Manager', 'Admin'])]
+},
+{
+  path: 'knowledge-base',
+  component: KnowledgeBaseComponent,
+  canActivate: [authGuard]
 },
 {
   path: 'unauthorized',

@@ -1,0 +1,137 @@
+
+<div class="knowledge-page">
+
+  <header class="page-header">
+    <div>
+      <a routerLink="/agent-dashboard" class="back-link">
+        ← Back to Dashboard
+      </a>
+      <p class="eyebrow">AGENT WORKSPACE</p>
+      <h1>AI Knowledge Articles</h1>
+      <p>Turn resolved support tickets into reusable knowledge articles.</p>
+    </div>
+  </header>
+
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <section class="section-card">
+    <div class="section-heading">
+      <div>
+        <h2>Resolved Tickets</h2>
+        <p>Select a resolved ticket to generate a knowledge article.</p>
+      </div>
+      <span class="count">{{ resolvedTickets.length }} tickets</span>
+    </div>
+
+    <div *ngIf="loadingTickets" class="empty-message">
+      Loading resolved tickets...
+    </div>
+
+    <div
+      *ngIf="!loadingTickets && resolvedTickets.length === 0"
+      class="empty-message"
+    >
+      No resolved assigned tickets are available for article generation.
+    </div>
+
+    <div class="ticket-list" *ngIf="!loadingTickets">
+      <div class="ticket-item" *ngFor="let ticket of resolvedTickets">
+
+        <div class="ticket-info">
+          <span class="ticket-number">{{ ticket.ticketNumber }}</span>
+          <h3>{{ ticket.title }}</h3>
+          <p>{{ ticket.categoryName }} · {{ ticket.priority }} Priority</p>
+        </div>
+
+        <button
+          class="primary-button"
+          (click)="generateArticle(ticket)"
+          [disabled]="generatingTicketId !== null"
+        >
+          {{
+            isGenerating(ticket.id)
+              ? 'Generating with Ollama...'
+              : 'Generate Article'
+          }}
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section-card generated-card" *ngIf="generatedArticle">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">GENERATED ARTICLE</p>
+        <h2>{{ generatedArticle.title }}</h2>
+      </div>
+      <span class="status draft">{{ generatedArticle.status }}</span>
+    </div>
+
+    <div class="article-content">
+      <h3>Problem</h3>
+      <p>{{ generatedArticle.problem }}</p>
+
+      <h3>Root Cause</h3>
+      <p>{{ generatedArticle.rootCause }}</p>
+
+      <h3>Solution</h3>
+      <p>{{ generatedArticle.solution }}</p>
+
+      <h3>Steps to Resolve</h3>
+      <ol>
+        <li *ngFor="let step of generatedArticle.steps">
+          {{ step }}
+        </li>
+      </ol>
+
+      <p class="category-line">
+        Category: {{ generatedArticle.category }}
+      </p>
+    </div>
+
+    <p class="draft-note">
+      This article is saved as a draft and is not visible in the public
+      Knowledge Base until approved by a manager.
+    </p>
+  </section>
+
+  <section class="section-card">
+    <div class="section-heading">
+      <div>
+        <h2>Your Generated Drafts</h2>
+        <p>Articles you have previously generated.</p>
+      </div>
+    </div>
+
+    <div *ngIf="loadingDrafts" class="empty-message">
+      Loading drafts...
+    </div>
+
+    <div
+      *ngIf="!loadingDrafts && drafts.length === 0"
+      class="empty-message"
+    >
+      You haven't generated any articles yet.
+    </div>
+
+    <div class="draft-list" *ngIf="!loadingDrafts">
+      <div class="draft-item" *ngFor="let article of drafts">
+        <div>
+          <h3>{{ article.title }}</h3>
+          <p>{{ article.ticketNumber }} · {{ article.category }}</p>
+        </div>
+        <span class="status" [ngClass]="article.status.toLowerCase()">
+          {{ article.status }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+</div>

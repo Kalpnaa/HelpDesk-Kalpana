@@ -1508,3 +1508,5 @@ Enhanced backend logging to improve application monitoring, debugging, and error
 # Features Implemented
 
 feature -1 Real time ticket based chat using signalr
+
+feature -2 AI-Powered Knowledge Base Generation using Ollama
