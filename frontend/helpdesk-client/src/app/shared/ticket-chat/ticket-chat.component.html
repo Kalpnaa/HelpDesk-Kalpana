@@ -1,0 +1,66 @@
+
+<div class="chat-container">
+
+  <div class="chat-header">
+    <div>
+      <h3>Ticket Conversation</h3>
+      <span>Ticket #{{ ticketId }}</span>
+    </div>
+
+    <span class="connection-status" [class.online]="connected">
+      {{ connected ? 'Connected' : 'Disconnected' }}
+    </span>
+  </div>
+
+  <div class="chat-messages">
+
+    <div *ngIf="loading" class="chat-info">
+      Loading messages...
+    </div>
+
+    <div
+      *ngIf="!loading && messages.length === 0"
+      class="chat-info">
+      No messages yet. Start the conversation!
+    </div>
+
+    <div
+      *ngFor="let message of messages"
+      class="message-row"
+      [class.my-message]="isMyMessage(message)">
+
+      <div class="message-bubble">
+        <div class="sender-name">
+          {{ isMyMessage(message) ? 'You' : message.senderName }}
+        </div>
+
+        <p>{{ message.message }}</p>
+
+        <small>{{ message.sentAt | date:'short' }}</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div *ngIf="errorMessage" class="chat-error">
+    {{ errorMessage }}
+  </div>
+
+  <form class="chat-input" (ngSubmit)="sendMessage()">
+    <textarea
+      name="message"
+      [(ngModel)]="newMessage"
+      placeholder="Type your message..."
+      rows="2"
+      maxlength="2000"
+      [disabled]="!connected || sending">
+    </textarea>
+
+    <button
+      type="submit"
+      [disabled]="!connected || sending || !newMessage.trim()">
+      {{ sending ? 'Sending...' : 'Send' }}
+    </button>
+  </form>
+
+</div>

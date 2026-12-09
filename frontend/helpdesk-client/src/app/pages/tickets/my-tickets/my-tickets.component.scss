@@ -123,3 +123,24 @@ table {
   color: #991b1b;
   border-radius: 6px;
 }
+
+
+.chat-button,
+.chat-section-header button {
+  padding: 8px 14px;
+  background: #30213d;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.chat-section {
+  margin-top: 25px;
+}
+
+.chat-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

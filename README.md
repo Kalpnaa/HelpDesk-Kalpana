@@ -1503,3 +1503,8 @@ Enhanced the Angular HTTP authentication interceptor.
 Enhanced backend logging to improve application monitoring, debugging, and error tracking.
 
 ### Module 2 – Global Angular Error Handling and Notifications
+
+
+# Features Implemented
+
+feature -1 Real time ticket based chat using signalr

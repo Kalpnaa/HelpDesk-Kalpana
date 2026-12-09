@@ -31,6 +31,7 @@
           <th>Priority</th>
           <th>Status</th>
           <th>Created Date</th>
+          <th>Chat</th>
         </tr>
       </thead>
 
@@ -52,9 +53,26 @@
             </span>
           </td>
           <td>{{ ticket.createdAt | date:'mediumDate' }}</td>
+          <td>
+  <button
+    type="button"
+    class="chat-button"
+    (click)="openChat(ticket.id)">
+    Chat
+  </button>
+</td>
         </tr>
+        
       </tbody>
     </table>
 
   </div>
+  <div *ngIf="selectedTicketId !== null" class="chat-section">
+  <div class="chat-section-header">
+    <h3>Ticket #{{ selectedTicketId }}</h3>
+    <button type="button" (click)="closeChat()">Close Chat</button>
+  </div>
+
+  <app-ticket-chat [ticketId]="selectedTicketId"></app-ticket-chat>
+</div>
 </div>
