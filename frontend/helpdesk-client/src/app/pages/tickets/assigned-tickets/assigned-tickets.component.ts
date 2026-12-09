@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 
 import { TicketService } from '../../../services/ticket.service';
 import { TicketResponse, TicketStatus } from '../../../models/ticket.model';
+import { TicketChatComponent } from '../../../shared/ticket-chat/ticket-chat.component';
 
 @Component({
   selector: 'app-assigned-tickets',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,TicketChatComponent],
   templateUrl: './assigned-tickets.component.html',
   styleUrl: './assigned-tickets.component.scss',
 })
@@ -22,6 +23,16 @@ export class AssignedTicketsComponent implements OnInit {
   ngOnInit(): void {
     this.loadAssignedTickets();
   }
+
+  selectedTicketId: number | null = null;
+
+openChat(ticketId: number): void {
+  this.selectedTicketId = ticketId;
+}
+
+closeChat(): void {
+  this.selectedTicketId = null;
+}
 
   loadAssignedTickets(): void {
     this.loading = true;

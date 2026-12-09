@@ -12,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 using HelpDesk.Api.Middleware;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+using HelpDesk.Api.Hubs;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -53,6 +54,23 @@ builder.Services.AddAuthentication(options =>
 
         ClockSkew = TimeSpan.Zero
     };
+
+    options.Events = new JwtBearerEvents
+{
+    OnMessageReceived = context =>
+    {
+        var accessToken = context.Request.Query["access_token"];
+        var path = context.HttpContext.Request.Path;
+
+        if (!string.IsNullOrEmpty(accessToken) &&
+            path.StartsWithSegments("/hubs/ticket-chat"))
+        {
+            context.Token = accessToken;
+        }
+
+        return Task.CompletedTask;
+    }
+};
 });
 
 
@@ -63,7 +81,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins("http://localhost:4200")
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials();;
     });
 });
 
@@ -80,6 +99,9 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ITicketService, TicketService>();
+builder.Services.AddScoped<ITicketMessageService, TicketMessageService>();
+builder.Services.AddSignalR();
+
 // Add services to the container.
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -134,6 +156,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<TicketChatHub>("/hubs/ticket-chat");
 app.UseSwagger();
 app.UseSwaggerUI();
 
