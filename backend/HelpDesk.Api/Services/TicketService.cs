@@ -131,9 +131,25 @@ public class TicketService : ITicketService
         {
             return null;
         }
+        // Check whether the ticket was already resolved.
+        bool wasAlreadyResolved = ticket.Status == TicketStatus.Resolved;
 
+        // Update the ticket status.
         ticket.Status = dto.Status;
+
+        // Update the modification timestamp.
         ticket.UpdatedAt = DateTime.UtcNow;
+
+        // Record the resolution timestamp only when entering Resolved.
+        if (dto.Status == TicketStatus.Resolved && !wasAlreadyResolved)
+        {
+            ticket.ResolvedAt = DateTime.UtcNow;
+        }
+        // Clear it if the ticket is reopened or moved to another status.
+        else if (dto.Status != TicketStatus.Resolved)
+        {
+            ticket.ResolvedAt = null;
+        }
 
         await _context.SaveChangesAsync();
 
@@ -200,7 +216,10 @@ public class TicketService : ITicketService
     ? DateTime.SpecifyKind(
         ticket.UpdatedAt.Value,
         DateTimeKind.Utc)
-    : null
+    : null,
+    ResolvedAt = ticket.ResolvedAt.HasValue
+    ? DateTime.SpecifyKind(ticket.ResolvedAt.Value, DateTimeKind.Utc)
+    : null,
         };
     }
 }
