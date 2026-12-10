@@ -1,0 +1,157 @@
+
+<div class="review-page">
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">KNOWLEDGE MANAGEMENT</p>
+      <h1>Review Knowledge Articles</h1>
+      <p>Review AI-generated content before publishing it to the Knowledge Base.</p>
+    </div>
+
+    <button class="secondary-button" (click)="loadArticles()">
+      Refresh
+    </button>
+  </header>
+
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" class="message-card">
+    Loading articles...
+  </div>
+
+  <div class="review-layout" *ngIf="!loading">
+
+    <section class="article-list section-card">
+      <div class="list-heading">
+        <h2>Articles awaiting review</h2>
+        <span>{{ articles.length }}</span>
+      </div>
+
+      <div *ngIf="articles.length === 0" class="empty-message">
+        No articles require review right now.
+      </div>
+
+      <button
+        type="button"
+        class="article-option"
+        *ngFor="let article of articles"
+        [class.selected]="selectedArticle?.id === article.id"
+        (click)="selectArticle(article)"
+      >
+        <strong>{{ article.title }}</strong>
+        <span>{{ article.ticketNumber }} · {{ article.category }}</span>
+        <small [ngClass]="article.status.toLowerCase()">
+          {{ article.status }}
+        </small>
+      </button>
+    </section>
+
+    <section class="editor section-card" *ngIf="selectedArticle">
+
+      <div class="editor-heading">
+        <div>
+          <p class="eyebrow">ARTICLE EDITOR</p>
+          <h2>{{ selectedArticle.ticketNumber }}</h2>
+        </div>
+        <span class="status" [ngClass]="selectedArticle.status.toLowerCase()">
+          {{ selectedArticle.status }}
+        </span>
+      </div>
+
+      <div class="form-field">
+        <label>Article Title</label>
+        <input type="text" [(ngModel)]="selectedArticle.title">
+      </div>
+
+      <div class="form-field">
+        <label>Category</label>
+        <input type="text" [(ngModel)]="selectedArticle.category">
+      </div>
+
+      <div class="form-field">
+        <label>Problem</label>
+        <textarea rows="3" [(ngModel)]="selectedArticle.problem"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>Root Cause</label>
+        <textarea rows="3" [(ngModel)]="selectedArticle.rootCause"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>Solution</label>
+        <textarea rows="4" [(ngModel)]="selectedArticle.solution"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>Steps to Resolve</label>
+        <textarea
+          rows="5"
+          [(ngModel)]="editedSteps"
+          placeholder="Enter one step per line"
+        ></textarea>
+        <small>Enter each resolution step on a separate line.</small>
+      </div>
+
+      <button
+        type="button"
+        class="save-button"
+        (click)="saveArticle()"
+        [disabled]="saving || reviewing"
+      >
+        {{ saving ? 'Saving...' : 'Save Changes' }}
+      </button>
+
+      <div class="review-divider"></div>
+
+      <div class="form-field">
+        <label>Review Comments</label>
+        <textarea
+          rows="3"
+          [(ngModel)]="reviewComments"
+          placeholder="Add feedback or reason for rejection..."
+        ></textarea>
+      </div>
+
+      <div class="review-actions">
+        <button
+          type="button"
+          class="approve-button"
+          (click)="reviewArticle('Approved')"
+          [disabled]="saving || reviewing"
+        >
+          {{ reviewing ? 'Processing...' : 'Approve Article' }}
+        </button>
+
+        <button
+          type="button"
+          class="reject-button"
+          (click)="reviewArticle('Rejected')"
+          [disabled]="saving || reviewing"
+        >
+          Reject Article
+        </button>
+      </div>
+
+      <p class="review-note">
+        Approved articles become searchable in the Knowledge Base.
+        Rejected articles remain available for further editing and review.
+      </p>
+
+    </section>
+
+    <section class="section-card empty-editor" *ngIf="!selectedArticle">
+      <div class="empty-icon">✎</div>
+      <h2>Select an article</h2>
+      <p>Choose an article from the list to review and edit it.</p>
+    </section>
+
+  </div>
+
+</div>

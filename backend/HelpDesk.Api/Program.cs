@@ -100,6 +100,18 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<ITicketMessageService, TicketMessageService>();
+
+builder.Services.AddHttpClient<IOllamaService, OllamaService>(client =>
+{
+    var ollamaUrl = builder.Configuration["Ollama:BaseUrl"]
+        ?? "http://localhost:11434/";
+
+    client.BaseAddress = new Uri(ollamaUrl);
+    client.Timeout = TimeSpan.FromMinutes(3);
+});
+
+builder.Services.AddScoped<IKnowledgeArticleService, KnowledgeArticleService>();
+
 builder.Services.AddSignalR();
 
 // Add services to the container.

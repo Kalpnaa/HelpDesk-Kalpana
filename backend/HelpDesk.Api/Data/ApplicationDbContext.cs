@@ -16,6 +16,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<TicketMessage> TicketMessages { get; set; }
 
     public DbSet<Category> Categories { get; set; }
+    public DbSet<KnowledgeArticle> KnowledgeArticles { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -118,6 +119,61 @@ public class ApplicationDbContext : DbContext
 
             entity.HasIndex(m => new { m.TicketId, m.SentAt });
         });
+
+
+        modelBuilder.Entity<KnowledgeArticle>(entity =>
+{
+    entity.HasKey(a => a.Id);
+
+    entity.Property(a => a.Title)
+        .IsRequired()
+        .HasMaxLength(150);
+
+    entity.Property(a => a.Problem)
+        .IsRequired()
+        .HasMaxLength(2000);
+
+    entity.Property(a => a.RootCause)
+        .IsRequired()
+        .HasMaxLength(2000);
+
+    entity.Property(a => a.Solution)
+        .IsRequired()
+        .HasMaxLength(2000);
+
+    entity.Property(a => a.StepsJson)
+        .IsRequired();
+
+    entity.Property(a => a.Category)
+        .IsRequired()
+        .HasMaxLength(100);
+
+    entity.Property(a => a.Status)
+        .HasConversion<string>()
+        .HasMaxLength(20);
+
+    entity.Property(a => a.ReviewComments)
+        .HasMaxLength(500);
+
+    // Only one article can be generated from each ticket.
+    entity.HasIndex(a => a.TicketId)
+        .IsUnique();
+
+    entity.HasOne(a => a.Ticket)
+        .WithMany()
+        .HasForeignKey(a => a.TicketId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasOne(a => a.CreatedBy)
+        .WithMany()
+        .HasForeignKey(a => a.CreatedById)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasOne(a => a.ReviewedBy)
+        .WithMany()
+        .HasForeignKey(a => a.ReviewedById)
+        .OnDelete(DeleteBehavior.Restrict);
+});
     }
 }
 
