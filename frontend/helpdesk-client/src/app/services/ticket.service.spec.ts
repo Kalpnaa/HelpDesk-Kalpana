@@ -49,7 +49,13 @@ describe('TicketService', () => {
       assignedToId: '2',
       assignedToName: 'Agent One',
       createdAt: '2026-12-02T09:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     },
     {
       id: 2,
@@ -65,7 +71,13 @@ describe('TicketService', () => {
       assignedToId: null,
       assignedToName: null,
       createdAt: '2026-12-02T10:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     }
   ];
 
@@ -125,7 +137,13 @@ describe('TicketService', () => {
       assignedToId: null,
       assignedToName: null,
       createdAt: '2026-12-02T11:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     };
 
     service.createTicket(ticketData).subscribe(response => {

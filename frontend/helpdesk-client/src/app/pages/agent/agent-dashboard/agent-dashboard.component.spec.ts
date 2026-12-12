@@ -38,7 +38,13 @@ describe('AgentDashboardComponent', () => {
       assignedToId: '2',
       assignedToName: 'Test Agent',
       createdAt: '2026-12-01T09:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     },
     {
       id: 2,
@@ -54,7 +60,12 @@ describe('AgentDashboardComponent', () => {
       assignedToId: '2',
       assignedToName: 'Test Agent',
       createdAt: '2026-12-02T09:00:00',
-      updatedAt: null
+      updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
     },
     {
       id: 3,
@@ -70,7 +81,12 @@ describe('AgentDashboardComponent', () => {
       assignedToId: '2',
       assignedToName: 'Test Agent',
       createdAt: '2026-12-02T10:00:00',
-      updatedAt: null
+      updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
     },
     {
       id: 4,
@@ -86,7 +102,12 @@ describe('AgentDashboardComponent', () => {
       assignedToId: '2',
       assignedToName: 'Test Agent',
       createdAt: '2026-12-02T11:00:00',
-      updatedAt: null
+      updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
     },
     {
       id: 5,
@@ -102,7 +123,12 @@ describe('AgentDashboardComponent', () => {
       assignedToId: '2',
       assignedToName: 'Test Agent',
       createdAt: '2026-12-02T12:00:00',
-      updatedAt: null
+      updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
     },
     {
       id: 6,
@@ -118,7 +144,13 @@ describe('AgentDashboardComponent', () => {
       assignedToId: '2',
       assignedToName: 'Test Agent',
       createdAt: '2026-11-30T09:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     }
   ];
 

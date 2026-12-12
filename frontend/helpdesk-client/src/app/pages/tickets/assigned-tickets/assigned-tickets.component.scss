@@ -161,3 +161,27 @@ button {
   justify-content: space-between;
   align-items: center;
 }
+
+.sla-overdue {
+  color: #b42318;
+  background: #fee4e2;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.sla-remaining {
+  color: #175cd3;
+  background: #eff8ff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.sla-completed {
+  color: #027a48;
+  background: #ecfdf3;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
