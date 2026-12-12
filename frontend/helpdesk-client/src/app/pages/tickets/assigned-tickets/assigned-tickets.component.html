@@ -32,6 +32,7 @@
           <th>Priority</th>
           <th>Status</th>
           <th>Update Status</th>
+          <th>Chat</th>
         </tr>
       </thead>
 
@@ -75,9 +76,24 @@
               {{ isUpdating(ticket.id) ? 'Updating...' : 'Update' }}
             </button>
           </td>
+          <td>
+  <button
+    type="button"
+    (click)="openChat(ticket.id)">
+    Chat
+  </button>
+</td>
         </tr>
       </tbody>
     </table>
 
   </div>
+  <div *ngIf="selectedTicketId !== null" class="chat-section">
+  <div class="chat-section-header">
+    <h3>Ticket #{{ selectedTicketId }}</h3>
+    <button type="button" (click)="closeChat()">Close Chat</button>
+  </div>
+
+  <app-ticket-chat [ticketId]="selectedTicketId"></app-ticket-chat>
+</div>
 </div>

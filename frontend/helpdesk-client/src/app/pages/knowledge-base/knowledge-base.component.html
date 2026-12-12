@@ -1,0 +1,105 @@
+
+<div class="knowledge-base">
+
+  <header class="page-header">
+    <p class="eyebrow">HELPDESK RESOURCES</p>
+    <h1>Knowledge Base</h1>
+    <p>Find solutions and guidance for common support issues.</p>
+  </header>
+
+  <section class="search-section">
+    <form (ngSubmit)="searchArticles()">
+      <input
+        type="text"
+        name="searchQuery"
+        [(ngModel)]="searchQuery"
+        placeholder="Search by title, problem, solution or category..."
+      >
+      <button type="submit" [disabled]="loading">
+        Search
+      </button>
+    </form>
+  </section>
+
+  <div *ngIf="loading" class="message">
+    Searching knowledge articles...
+  </div>
+
+  <div *ngIf="errorMessage" class="alert error">
+    {{ errorMessage }}
+  </div>
+
+  <div
+    class="empty-state"
+    *ngIf="!loading && !errorMessage && articles.length === 0"
+  >
+    <div class="empty-icon">⌕</div>
+    <h2>No articles found</h2>
+    <p>Try a different search term or check back later.</p>
+  </div>
+
+  <section class="article-grid" *ngIf="!loading && articles.length > 0">
+    <article class="article-card" *ngFor="let article of articles">
+
+      <span class="category">{{ article.category }}</span>
+
+      <h2>{{ article.title }}</h2>
+
+      <p class="problem">
+        {{ article.problem }}
+      </p>
+
+      <div class="card-footer">
+        <span>{{ article.ticketNumber }}</span>
+        <button type="button" (click)="openArticle(article)">
+          Read Article →
+        </button>
+      </div>
+
+    </article>
+  </section>
+
+  <div class="article-overlay" *ngIf="selectedArticle">
+    <section class="article-detail">
+
+      <button
+        type="button"
+        class="close-button"
+        (click)="closeArticle()"
+      >
+        ✕
+      </button>
+
+      <span class="category">{{ selectedArticle.category }}</span>
+
+      <h1>{{ selectedArticle.title }}</h1>
+      <p class="source-ticket">{{ selectedArticle.ticketNumber }}</p>
+
+      <div class="detail-section">
+        <h3>Problem</h3>
+        <p>{{ selectedArticle.problem }}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>Root Cause</h3>
+        <p>{{ selectedArticle.rootCause }}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>Solution</h3>
+        <p>{{ selectedArticle.solution }}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>Steps to Resolve</h3>
+        <ol>
+          <li *ngFor="let step of selectedArticle.steps">
+            {{ step }}
+          </li>
+        </ol>
+      </div>
+
+    </section>
+  </div>
+
+</div>
