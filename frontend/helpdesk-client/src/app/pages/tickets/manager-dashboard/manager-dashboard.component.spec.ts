@@ -38,7 +38,13 @@ describe('ManagerDashboardComponent', () => {
     assignedToId: null,
     assignedToName: null,
     createdAt: '2026-11-20T10:00:00',
-    updatedAt: null
+          updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
   });
 
   let mockTickets: TicketResponse[];

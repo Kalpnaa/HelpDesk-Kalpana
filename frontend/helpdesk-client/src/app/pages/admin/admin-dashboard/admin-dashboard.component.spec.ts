@@ -39,7 +39,13 @@ describe('AdminDashboardComponent', () => {
       assignedToId: null,
       assignedToName: null,
       createdAt: '2026-11-20T10:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     },
     {
       id: 2,
@@ -55,7 +61,13 @@ describe('AdminDashboardComponent', () => {
       assignedToId: 'agent-1',
       assignedToName: 'Agent One',
       createdAt: '2026-11-21T10:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     },
     {
       id: 3,
@@ -71,7 +83,13 @@ describe('AdminDashboardComponent', () => {
       assignedToId: 'agent-2',
       assignedToName: 'Agent Two',
       createdAt: '2026-11-22T10:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     },
     {
       id: 4,
@@ -87,7 +105,13 @@ describe('AdminDashboardComponent', () => {
       assignedToId: 'agent-1',
       assignedToName: 'Agent One',
       createdAt: '2026-11-23T10:00:00',
-      updatedAt: null
+            updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     },
     {
       id: 5,
@@ -103,7 +127,13 @@ describe('AdminDashboardComponent', () => {
       assignedToId: null,
       assignedToName: null,
       createdAt: '2026-11-24T10:00:00',
-      updatedAt: null
+           updatedAt: null,
+      ageInHours: 2,
+      resolutionTimeInHours: null,
+      deadlineAt: '2026-12-13T10:00:00Z',
+      isOverdue: false,
+      remainingHours: 22
+
     }
   ];
 
