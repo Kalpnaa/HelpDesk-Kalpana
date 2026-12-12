@@ -194,6 +194,40 @@ public class TicketService : ITicketService
     // Convert Ticket entity into TicketResponseDto
     private static TicketResponseDto MapToDto(Ticket ticket)
     {
+        var now = DateTime.UtcNow;
+
+        var createdAt = DateTime.SpecifyKind(
+            ticket.CreatedAt,
+            DateTimeKind.Utc);
+
+        var resolvedAt = ticket.ResolvedAt.HasValue
+            ? DateTime.SpecifyKind(
+                ticket.ResolvedAt.Value,
+                DateTimeKind.Utc)
+            : (DateTime?)null;
+
+        var age = now - createdAt;
+
+        var resolutionTime = resolvedAt.HasValue
+            ? resolvedAt.Value - createdAt
+            : (TimeSpan?)null;
+        var slaHours = ticket.Priority switch
+        {
+            TicketPriority.Low => 72,
+            TicketPriority.Medium => 48,
+            TicketPriority.High => 24,
+            TicketPriority.Critical => 8,
+            _ => 48
+        };
+
+        var deadlineAt = createdAt.AddHours(slaHours);
+
+        var isOverdue =
+            ticket.Status != TicketStatus.Resolved &&
+            ticket.Status != TicketStatus.Closed &&
+            now > deadlineAt;
+
+        var remainingHours = (deadlineAt - now).TotalHours;
         return new TicketResponseDto
         {
             Id = ticket.Id,
@@ -217,9 +251,17 @@ public class TicketService : ITicketService
         ticket.UpdatedAt.Value,
         DateTimeKind.Utc)
     : null,
-    ResolvedAt = ticket.ResolvedAt.HasValue
+            ResolvedAt = ticket.ResolvedAt.HasValue
     ? DateTime.SpecifyKind(ticket.ResolvedAt.Value, DateTimeKind.Utc)
     : null,
+            AgeInHours = Math.Round(age.TotalHours, 2),
+
+            ResolutionTimeInHours = resolutionTime.HasValue
+    ? Math.Round(resolutionTime.Value.TotalHours, 2)
+    : null,
+            DeadlineAt = deadlineAt,
+            IsOverdue = isOverdue,
+            RemainingHours = Math.Round(remainingHours, 2)
         };
     }
 }

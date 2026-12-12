@@ -1510,3 +1510,6 @@ Enhanced backend logging to improve application monitoring, debugging, and error
 feature -1 Real time ticket based chat using signalr
 
 feature -2 AI-Powered Knowledge Base Generation using Ollama
+
+## phase - 3
+### module -1 Implemented ticket time tracking and SLA deadline management in HelpDesk.

@@ -20,4 +20,9 @@ public class TicketResponseDto
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public DateTime? ResolvedAt { get; set; }
+    public double AgeInHours { get; set; }
+public double? ResolutionTimeInHours { get; set; }
+public DateTime DeadlineAt { get; set; }
+public bool IsOverdue { get; set; }
+public double RemainingHours { get; set; }
 }

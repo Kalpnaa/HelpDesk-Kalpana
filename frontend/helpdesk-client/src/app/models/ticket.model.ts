@@ -26,6 +26,11 @@ export interface TicketResponse {
   assignedToName: string | null;
   createdAt: string;
   updatedAt: string | null;
+  ageInHours: number;
+  resolutionTimeInHours: number | null;
+  deadlineAt: string;
+  isOverdue: boolean;
+  remainingHours: number;
 }
 
 
