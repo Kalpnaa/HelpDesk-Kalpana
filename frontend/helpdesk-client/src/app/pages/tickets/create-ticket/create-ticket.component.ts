@@ -37,11 +37,23 @@ export class CreateTicketComponent implements OnInit {
 
   loading = false;
   submitting = false;
+
   successMessage = '';
   errorMessage = '';
-
-  // Stores validation errors returned by the backend
   backendValidationErrors: string[] = [];
+
+  selectedFiles: File[] = [];
+
+  // Keeps the created ticket ID if its attachment upload fails.
+  createdTicketId: number | null = null;
+  createdTicketNumber = '';
+
+  private readonly allowedExtensions = [
+    '.pdf', '.png', '.jpg', '.jpeg', '.txt', '.docx'
+  ];
+
+  private readonly maxFileSize = 10 * 1024 * 1024;
+  private readonly maxFiles = 5;
 
   constructor(
     private fb: FormBuilder,
@@ -72,7 +84,7 @@ export class CreateTicketComponent implements OnInit {
     this.loading = true;
 
     this.ticketService.getCategories().subscribe({
-      next: (response) => {
+      next: response => {
         this.categories = response;
         this.loading = false;
       },
@@ -83,30 +95,74 @@ export class CreateTicketComponent implements OnInit {
     });
   }
 
+  onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+
+    this.errorMessage = '';
+
+    if (files.length > this.maxFiles) {
+      this.errorMessage = 'You can select a maximum of 5 files.';
+      input.value = '';
+      return;
+    }
+
+    for (const file of files) {
+      const extension =
+        file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+
+      if (!this.allowedExtensions.includes(extension)) {
+        this.errorMessage =
+          `File type not supported: ${file.name}`;
+        input.value = '';
+        return;
+      }
+
+      if (file.size <= 0 || file.size > this.maxFileSize) {
+        this.errorMessage =
+          `Each file must be between 1 byte and 10 MB: ${file.name}`;
+        input.value = '';
+        return;
+      }
+    }
+
+    this.selectedFiles = files;
+  }
+
+  removeFile(index: number): void {
+    this.selectedFiles = this.selectedFiles.filter(
+      (_, fileIndex) => fileIndex !== index
+    );
+  }
+
   onSubmit(): void {
+    this.successMessage = '';
+    this.errorMessage = '';
+    this.backendValidationErrors = [];
+
+    // If the ticket was already created, retry only the upload.
+    if (this.createdTicketId !== null) {
+      this.uploadSelectedFiles();
+      return;
+    }
+
     if (this.ticketForm.invalid) {
       this.ticketForm.markAllAsTouched();
       return;
     }
 
     this.submitting = true;
-    this.successMessage = '';
-    this.errorMessage = '';
-    this.backendValidationErrors = [];
 
     this.ticketService.createTicket(this.ticketForm.value).subscribe({
-      next: (response) => {
-        this.successMessage =
-          `Ticket ${response.ticketNumber} created successfully!`;
+      next: response => {
+        this.createdTicketId = response.id;
+        this.createdTicketNumber = response.ticketNumber;
 
-        this.submitting = false;
-
-        this.ticketForm.reset({
-          title: '',
-          description: '',
-          categoryId: '',
-          priority: 'Medium'
-        });
+        if (this.selectedFiles.length > 0) {
+          this.uploadSelectedFiles();
+        } else {
+          this.finishSuccessfully();
+        }
       },
       error: (error: HttpErrorResponse) => {
         this.handleSubmitError(error);
@@ -115,9 +171,55 @@ export class CreateTicketComponent implements OnInit {
     });
   }
 
-  // Extract and display backend validation errors
-  private handleSubmitError(error: HttpErrorResponse): void {
+  private uploadSelectedFiles(): void {
+    if (this.createdTicketId === null) {
+      this.submitting = false;
+      return;
+    }
 
+    if (this.selectedFiles.length === 0) {
+      this.finishSuccessfully();
+      return;
+    }
+
+    this.submitting = true;
+    this.errorMessage = '';
+
+    this.ticketService.uploadAttachments(
+      this.createdTicketId,
+      this.selectedFiles
+    ).subscribe({
+      next: () => {
+        this.finishSuccessfully();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.submitting = false;
+
+        this.errorMessage =
+          error.error?.message ||
+          'Your ticket was created, but the attachments could not be uploaded. You can retry the upload.';
+      }
+    });
+  }
+
+  private finishSuccessfully(): void {
+    this.successMessage =
+      `Ticket ${this.createdTicketNumber} and its attachments were submitted successfully!`;
+
+    this.submitting = false;
+    this.createdTicketId = null;
+    this.createdTicketNumber = '';
+    this.selectedFiles = [];
+
+    this.ticketForm.reset({
+      title: '',
+      description: '',
+      categoryId: '',
+      priority: 'Medium'
+    });
+  }
+
+  private handleSubmitError(error: HttpErrorResponse): void {
     if (error.status === 400) {
       const validationErrors = error.error?.errors;
 
@@ -148,12 +250,14 @@ export class CreateTicketComponent implements OnInit {
     }
 
     if (error.status === 401) {
-      this.errorMessage = 'Your session has expired. Please log in again.';
+      this.errorMessage =
+        'Your session has expired. Please log in again.';
       return;
     }
 
     if (error.status === 403) {
-      this.errorMessage = 'You do not have permission to create a ticket.';
+      this.errorMessage =
+        'You do not have permission to create a ticket.';
       return;
     }
 

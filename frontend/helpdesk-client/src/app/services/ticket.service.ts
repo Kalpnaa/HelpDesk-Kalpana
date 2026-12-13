@@ -9,7 +9,10 @@ import {
   Category,
   CreateTicketRequest,
   TicketResponse,
+  TicketAttachment
 } from '../models/ticket.model';
+
+
 
 @Injectable({
   providedIn: 'root',
@@ -68,4 +71,43 @@ export class TicketService {
       { assignedToId }
     );
   }
+
+
+  // Upload multiple attachments for a ticket.
+  uploadAttachments(
+    ticketId: number,
+    files: File[]
+  ): Observable<TicketAttachment[]> {
+    const formData = new FormData();
+
+    files.forEach(file => {
+      formData.append('files', file, file.name);
+    });
+
+    return this.http.post<TicketAttachment[]>(
+      `${this.apiUrl}/Tickets/${ticketId}/attachments`,
+      formData
+    );
+  }
+
+  // Get attachments belonging to a ticket.
+  getAttachments(
+    ticketId: number
+  ): Observable<TicketAttachment[]> {
+    return this.http.get<TicketAttachment[]>(
+      `${this.apiUrl}/Tickets/${ticketId}/attachments`
+    );
+  }
+
+  // Download an attachment as a Blob.
+  downloadAttachment(
+    ticketId: number,
+    attachmentId: number
+  ): Observable<Blob> {
+    return this.http.get(
+      `${this.apiUrl}/Tickets/${ticketId}/attachments/${attachmentId}/download`,
+      { responseType: 'blob' }
+    );
+  }
+
 }
