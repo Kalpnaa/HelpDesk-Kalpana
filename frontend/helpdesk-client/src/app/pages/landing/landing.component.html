@@ -158,17 +158,19 @@
 
       <div class="benefit-grid">
 
-        <article class="benefit-card" *ngFor="let benefit of benefits">
+        @for (benefit of benefits; track $index) {
+          <article class="benefit-card">
 
-          <div class="benefit-icon">
-            {{ benefit.icon }}
-          </div>
+            <div class="benefit-icon">
+              {{ benefit.icon }}
+            </div>
 
-          <h3>{{ benefit.title }}</h3>
+            <h3>{{ benefit.title }}</h3>
 
-          <p>{{ benefit.description }}</p>
+            <p>{{ benefit.description }}</p>
 
-        </article>
+          </article>
+        }
 
       </div>
 

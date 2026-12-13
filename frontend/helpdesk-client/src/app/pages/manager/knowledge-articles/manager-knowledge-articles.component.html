@@ -1,4 +1,3 @@
-
 <div class="review-page">
 
   <header class="page-header">
@@ -37,19 +36,20 @@
         No articles require review right now.
       </div>
 
-      <button
-        type="button"
-        class="article-option"
-        *ngFor="let article of articles"
-        [class.selected]="selectedArticle?.id === article.id"
-        (click)="selectArticle(article)"
-      >
-        <strong>{{ article.title }}</strong>
-        <span>{{ article.ticketNumber }} · {{ article.category }}</span>
-        <small [ngClass]="article.status.toLowerCase()">
-          {{ article.status }}
-        </small>
-      </button>
+      @for (article of articles; track article.id) {
+        <button
+          type="button"
+          class="article-option"
+          [class.selected]="selectedArticle?.id === article.id"
+          (click)="selectArticle(article)"
+        >
+          <strong>{{ article.title }}</strong>
+          <span>{{ article.ticketNumber }} · {{ article.category }}</span>
+          <small [ngClass]="article.status.toLowerCase()">
+            {{ article.status }}
+          </small>
+        </button>
+      }
     </section>
 
     <section class="editor section-card" *ngIf="selectedArticle">

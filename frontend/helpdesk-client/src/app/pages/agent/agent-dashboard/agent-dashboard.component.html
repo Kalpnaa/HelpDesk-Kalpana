@@ -36,23 +36,24 @@
         <span class="nav-icon">&#9776;</span>
         Assigned Tickets
       </a>
-        <a
-  routerLink="/agent/knowledge-articles"
-  routerLinkActive="active"
-  class="nav-link"
->
-  <span class="nav-icon">&#9733;</span>
-  AI Knowledge Articles
-</a>
 
-<a
-  routerLink="/knowledge-base"
-  routerLinkActive="active"
-  class="nav-link"
->
-  <span class="nav-icon">&#128218;</span>
-  Knowledge Base
-</a>
+      <a
+        routerLink="/agent/knowledge-articles"
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        <span class="nav-icon">&#9733;</span>
+        AI Knowledge Articles
+      </a>
+
+      <a
+        routerLink="/knowledge-base"
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        <span class="nav-icon">&#128218;</span>
+        Knowledge Base
+      </a>
 
     </nav>
 
@@ -75,7 +76,6 @@
     </div>
 
   </aside>
-
 
   <!-- Main Content -->
   <div class="main-content">
@@ -111,7 +111,6 @@
 
     </header>
 
-
     <!-- Dashboard Body -->
     <main class="dashboard-content">
 
@@ -137,7 +136,6 @@
         </a>
 
       </section>
-
 
       <!-- Statistics -->
       <section class="statistics-grid">
@@ -184,7 +182,6 @@
 
       </section>
 
-
       <!-- Secondary Statistics -->
       <section class="secondary-grid">
 
@@ -217,7 +214,6 @@
 
       </section>
 
-
       <!-- Recent Assigned Tickets -->
       <section class="recent-section">
 
@@ -234,11 +230,9 @@
 
         </div>
 
-
         <div *ngIf="loading" class="message-card">
           Loading your assigned tickets...
         </div>
-
 
         <div *ngIf="!loading && errorMessage" class="message-card error">
           {{ errorMessage }}
@@ -247,7 +241,6 @@
             Try Again
           </button>
         </div>
-
 
         <div
           *ngIf="!loading && !errorMessage && recentTickets.length === 0"
@@ -261,7 +254,6 @@
             Tickets assigned to you by your manager will appear here.
           </p>
         </div>
-
 
         <div
           class="table-container"
@@ -283,43 +275,45 @@
 
             <tbody>
 
-              <tr *ngFor="let ticket of recentTickets">
+              @for (ticket of recentTickets; track ticket.id) {
+                <tr>
 
-                <td class="ticket-number">
-                  {{ ticket.ticketNumber }}
-                </td>
+                  <td class="ticket-number">
+                    {{ ticket.ticketNumber }}
+                  </td>
 
-                <td class="ticket-title">
-                  {{ ticket.title }}
-                </td>
+                  <td class="ticket-title">
+                    {{ ticket.title }}
+                  </td>
 
-                <td>
-                  {{ ticket.createdByName }}
-                </td>
+                  <td>
+                    {{ ticket.createdByName }}
+                  </td>
 
-                <td>
-                  <span
-                    class="priority-badge"
-                    [ngClass]="ticket.priority.toLowerCase()"
-                  >
-                    {{ ticket.priority }}
-                  </span>
-                </td>
+                  <td>
+                    <span
+                      class="priority-badge"
+                      [ngClass]="ticket.priority.toLowerCase()"
+                    >
+                      {{ ticket.priority }}
+                    </span>
+                  </td>
 
-                <td>
-                  <span
-                    class="status-badge"
-                    [ngClass]="ticket.status.toLowerCase()"
-                  >
-                    {{ ticket.status }}
-                  </span>
-                </td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [ngClass]="ticket.status.toLowerCase()"
+                    >
+                      {{ ticket.status }}
+                    </span>
+                  </td>
 
-                <td>
-                  {{ ticket.createdAt | date:'dd MMM yyyy' }}
-                </td>
+                  <td>
+                    {{ ticket.createdAt | date:'dd MMM yyyy' }}
+                  </td>
 
-              </tr>
+                </tr>
+              }
 
             </tbody>
 
@@ -328,7 +322,6 @@
         </div>
 
       </section>
-
 
       <!-- Work Reminder -->
       <section class="reminder-card">

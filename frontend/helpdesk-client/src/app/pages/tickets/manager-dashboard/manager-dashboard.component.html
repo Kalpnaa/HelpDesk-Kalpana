@@ -37,7 +37,8 @@
       </thead>
 
       <tbody>
-        <tr *ngFor="let ticket of tickets">
+        @for (ticket of tickets; track ticket.id) {
+  <tr>
 
           
           <td>{{ ticket.title }}</td>
@@ -66,9 +67,11 @@
 
                 <option [ngValue]="null">Select Agent</option>
 
-                <option *ngFor="let agent of agents" [ngValue]="agent.id">
-                  {{ agent.fullName }}
-                </option>
+                @for (agent of agents; track agent.id) {
+  <option [ngValue]="agent.id">
+    {{ agent.fullName }}
+  </option>
+}
 
               </select>
 
@@ -85,6 +88,7 @@
           <td>{{ ticket.createdAt | date:'medium' }}</td>
 
         </tr>
+      }
       </tbody>
     </table>
 

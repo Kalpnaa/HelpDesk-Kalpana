@@ -1,4 +1,3 @@
-
 <div class="chat-container">
 
   <div class="chat-header">
@@ -24,21 +23,22 @@
       No messages yet. Start the conversation!
     </div>
 
-    <div
-      *ngFor="let message of messages"
-      class="message-row"
-      [class.my-message]="isMyMessage(message)">
+    @for (message of messages; track message.id) {
+      <div
+        class="message-row"
+        [class.my-message]="isMyMessage(message)">
 
-      <div class="message-bubble">
-        <div class="sender-name">
-          {{ isMyMessage(message) ? 'You' : message.senderName }}
+        <div class="message-bubble">
+          <div class="sender-name">
+            {{ isMyMessage(message) ? 'You' : message.senderName }}
+          </div>
+
+          <p>{{ message.message }}</p>
+
+          <small>{{ message.sentAt | date:'short' }}</small>
         </div>
-
-        <p>{{ message.message }}</p>
-
-        <small>{{ message.sentAt | date:'short' }}</small>
       </div>
-    </div>
+    }
 
   </div>
 

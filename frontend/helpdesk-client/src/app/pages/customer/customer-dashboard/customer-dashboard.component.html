@@ -270,39 +270,41 @@
             </thead>
 
             <tbody>
-              <tr *ngFor="let ticket of recentTickets">
+              @for (ticket of recentTickets; track ticket.id) {
+                <tr>
 
-                <td class="ticket-number">
-                  {{ ticket.ticketNumber }}
-                </td>
+                  <td class="ticket-number">
+                    {{ ticket.ticketNumber }}
+                  </td>
 
-                <td class="ticket-title">
-                  {{ ticket.title }}
-                </td>
+                  <td class="ticket-title">
+                    {{ ticket.title }}
+                  </td>
 
-                <td>
-                  <span
-                    class="priority-badge"
-                    [ngClass]="ticket.priority.toLowerCase()"
-                  >
-                    {{ ticket.priority }}
-                  </span>
-                </td>
+                  <td>
+                    <span
+                      class="priority-badge"
+                      [ngClass]="ticket.priority.toLowerCase()"
+                    >
+                      {{ ticket.priority }}
+                    </span>
+                  </td>
 
-                <td>
-                  <span
-                    class="status-badge"
-                    [ngClass]="ticket.status.toLowerCase()"
-                  >
-                    {{ ticket.status }}
-                  </span>
-                </td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [ngClass]="ticket.status.toLowerCase()"
+                    >
+                      {{ ticket.status }}
+                    </span>
+                  </td>
 
-                <td>
-                  {{ ticket.createdAt | date:'dd MMM yyyy' }}
-                </td>
+                  <td>
+                    {{ ticket.createdAt | date:'dd MMM yyyy' }}
+                  </td>
 
-              </tr>
+                </tr>
+              }
             </tbody>
           </table>
 

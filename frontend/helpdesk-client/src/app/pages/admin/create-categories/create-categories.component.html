@@ -1,3 +1,4 @@
+
 <div class="categories-page">
 
   <div class="page-header">
@@ -139,44 +140,46 @@
       <div class="category-list"
         *ngIf="!isLoading && categories.length > 0">
 
-        <div class="category-item" *ngFor="let category of categories">
+        @for (category of categories; track category.id) {
+          <div class="category-item">
 
-          <div class="category-info">
-            <div class="category-icon">▤</div>
+            <div class="category-info">
+              <div class="category-icon">▤</div>
 
-            <div class="category-details">
-              <h3>{{ category.name }}</h3>
+              <div class="category-details">
+                <h3>{{ category.name }}</h3>
 
-              <p>
-                {{ category.description || 'No description provided.' }}
-              </p>
+                <p>
+                  {{ category.description || 'No description provided.' }}
+                </p>
 
-              <span class="active-status">
-                <span class="status-dot"></span>
-                Active
-              </span>
+                <span class="active-status">
+                  <span class="status-dot"></span>
+                  Active
+                </span>
+              </div>
             </div>
+
+            <div class="category-actions">
+
+              <button
+                class="edit-btn"
+                type="button"
+                (click)="editCategory(category)">
+                Edit
+              </button>
+
+              <button
+                class="deactivate-btn"
+                type="button"
+                (click)="deactivateCategory(category)">
+                Deactivate
+              </button>
+
+            </div>
+
           </div>
-
-          <div class="category-actions">
-
-            <button
-              class="edit-btn"
-              type="button"
-              (click)="editCategory(category)">
-              Edit
-            </button>
-
-            <button
-              class="deactivate-btn"
-              type="button"
-              (click)="deactivateCategory(category)">
-              Deactivate
-            </button>
-
-          </div>
-
-        </div>
+        }
 
       </div>
 

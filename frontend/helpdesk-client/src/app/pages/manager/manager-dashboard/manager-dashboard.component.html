@@ -31,22 +31,22 @@
       </a>
 
       <a
-  routerLink="/manager/knowledge-articles"
-  routerLinkActive="active"
-  class="sidebar-link"
->
-  <span class="nav-icon">&#9733;</span>
-  Review Knowledge Articles
-</a>
+        routerLink="/manager/knowledge-articles"
+        routerLinkActive="active"
+        class="sidebar-link"
+      >
+        <span class="nav-icon">&#9733;</span>
+        Review Knowledge Articles
+      </a>
 
-<a
-  routerLink="/knowledge-base"
-  routerLinkActive="active"
-  class="sidebar-link"
->
-  <span class="nav-icon">&#128218;</span>
-  Knowledge Base
-</a>
+      <a
+        routerLink="/knowledge-base"
+        routerLinkActive="active"
+        class="sidebar-link"
+      >
+        <span class="nav-icon">&#128218;</span>
+        Knowledge Base
+      </a>
     </div>
 
     <div class="sidebar-bottom">
@@ -219,34 +219,36 @@
               </thead>
 
               <tbody>
-                <tr *ngFor="let ticket of recentTickets">
-                  <td class="ticket-number">{{ ticket.ticketNumber }}</td>
-                  <td class="ticket-title">{{ ticket.title }}</td>
-                  <td>{{ ticket.createdByName }}</td>
+                @for (ticket of recentTickets; track ticket.id) {
+                  <tr>
+                    <td class="ticket-number">{{ ticket.ticketNumber }}</td>
+                    <td class="ticket-title">{{ ticket.title }}</td>
+                    <td>{{ ticket.createdByName }}</td>
 
-                  <td>
-                    <span *ngIf="ticket.assignedToName">
-                      {{ ticket.assignedToName }}
-                    </span>
-                    <span *ngIf="!ticket.assignedToName" class="unassigned">
-                      Unassigned
-                    </span>
-                  </td>
+                    <td>
+                      <span *ngIf="ticket.assignedToName">
+                        {{ ticket.assignedToName }}
+                      </span>
+                      <span *ngIf="!ticket.assignedToName" class="unassigned">
+                        Unassigned
+                      </span>
+                    </td>
 
-                  <td>
-                    <span class="priority-badge"
-                      [ngClass]="ticket.priority.toLowerCase()">
-                      {{ ticket.priority }}
-                    </span>
-                  </td>
+                    <td>
+                      <span class="priority-badge"
+                        [ngClass]="ticket.priority.toLowerCase()">
+                        {{ ticket.priority }}
+                      </span>
+                    </td>
 
-                  <td>
-                    <span class="status-badge"
-                      [ngClass]="ticket.status.toLowerCase()">
-                      {{ ticket.status }}
-                    </span>
-                  </td>
-                </tr>
+                    <td>
+                      <span class="status-badge"
+                        [ngClass]="ticket.status.toLowerCase()">
+                        {{ ticket.status }}
+                      </span>
+                    </td>
+                  </tr>
+                }
               </tbody>
             </table>
           </div>

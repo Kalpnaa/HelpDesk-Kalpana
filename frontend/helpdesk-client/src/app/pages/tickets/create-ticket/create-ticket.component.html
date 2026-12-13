@@ -1,4 +1,3 @@
-
 <div class="ticket-container">
 
   <div class="ticket-header">
@@ -14,9 +13,9 @@
     {{ errorMessage }}
 
     <ul *ngIf="backendValidationErrors.length > 0">
-      <li *ngFor="let error of backendValidationErrors">
-        {{ error }}
-      </li>
+      @for (error of backendValidationErrors; track $index) {
+        <li>{{ error }}</li>
+      }
     </ul>
   </div>
 
@@ -83,9 +82,11 @@
       <select id="category" formControlName="categoryId">
         <option value="">Select a category</option>
 
-        <option *ngFor="let category of categories" [value]="category.id">
-          {{ category.name }}
-        </option>
+        @for (category of categories; track category.id) {
+          <option [value]="category.id">
+            {{ category.name }}
+          </option>
+        }
       </select>
 
       <small *ngIf="ticketForm.get('categoryId')?.touched && ticketForm.get('categoryId')?.invalid">
@@ -97,9 +98,11 @@
       <label for="priority">Priority</label>
 
       <select id="priority" formControlName="priority">
-        <option *ngFor="let priority of priorities" [value]="priority">
-          {{ priority }}
-        </option>
+        @for (priority of priorities; track priority) {
+          <option [value]="priority">
+            {{ priority }}
+          </option>
+        }
       </select>
     </div>
 
