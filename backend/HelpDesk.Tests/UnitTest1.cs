@@ -5,6 +5,7 @@ using HelpDesk.Api.Models;
 using HelpDesk.Api.Services;
 using HelpDesk.Tests.Helpers;
 using Xunit;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace HelpDesk.Tests;
 
@@ -36,7 +37,9 @@ public class CategoryServiceTests
     {
         // Arrange
         using var context = TestDbContextFactory.Create();
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         var dto = new CreateCategoryDto
         {
@@ -62,7 +65,9 @@ public class CategoryServiceTests
         using var context = TestDbContextFactory.Create();
         await AddCategoryAsync(context, "Technical Support");
 
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         var dto = new CreateCategoryDto
         {
@@ -88,7 +93,9 @@ public class CategoryServiceTests
         await AddCategoryAsync(context, "Hardware Issues", false);
         await AddCategoryAsync(context, "Software Issues", true);
 
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         // Act
         var result = await service.GetAllCategoriesAsync();
@@ -108,7 +115,9 @@ public class CategoryServiceTests
         var category = await AddCategoryAsync(
             context, "Technical Support", true, "Technical help");
 
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         // Act
         var result = await service.GetCategoryByIdAsync(category.Id);
@@ -129,7 +138,9 @@ public class CategoryServiceTests
         var category = await AddCategoryAsync(
             context, "Hardware Issues", false);
 
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         // Act
         var result = await service.GetCategoryByIdAsync(category.Id);
@@ -144,7 +155,9 @@ public class CategoryServiceTests
     {
         // Arrange
         using var context = TestDbContextFactory.Create();
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         // Act
         var result = await service.GetCategoryByIdAsync(999);
@@ -163,7 +176,9 @@ public class CategoryServiceTests
         var category = await AddCategoryAsync(
             context, "Technical Support", true);
 
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         var dto = new UpdateCategoryDto
         {
@@ -187,7 +202,9 @@ public class CategoryServiceTests
     {
         // Arrange
         using var context = TestDbContextFactory.Create();
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         var dto = new UpdateCategoryDto
         {
@@ -215,7 +232,9 @@ public class CategoryServiceTests
         var secondCategory = await AddCategoryAsync(
             context, "Hardware Issues");
 
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         var dto = new UpdateCategoryDto
         {
@@ -241,7 +260,9 @@ public class CategoryServiceTests
         var category = await AddCategoryAsync(
             context, "Technical Support");
 
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         // Act
         var result = await service.DeactivateCategoryAsync(category.Id);
@@ -257,7 +278,9 @@ public class CategoryServiceTests
     {
         // Arrange
         using var context = TestDbContextFactory.Create();
-        var service = new CategoryService(context);
+        var service = new CategoryService(
+    context,
+    new MemoryCache(new MemoryCacheOptions()));
 
         // Act
         var result = await service.DeactivateCategoryAsync(999);
@@ -265,4 +288,121 @@ public class CategoryServiceTests
         // Assert
         Assert.False(result);
     }
+    // 12. Verify repeated calls use cached data
+[Fact]
+public async Task GetAllCategoriesAsync_ShouldReturnCachedData_OnRepeatedCalls()
+{
+    // Arrange
+    using var context = TestDbContextFactory.Create();
+    using var cache = new MemoryCache(new MemoryCacheOptions());
+
+    await AddCategoryAsync(context, "Technical Support");
+
+    var service = new CategoryService(context, cache);
+
+    // Act - first call populates the cache
+    var firstResult = await service.GetAllCategoriesAsync();
+
+    // Add another category directly to the database
+    await AddCategoryAsync(context, "Hardware Issues");
+
+    // Second call should return cached data
+    var secondResult = await service.GetAllCategoriesAsync();
+
+    // Assert
+    Assert.Single(firstResult);
+    Assert.Single(secondResult);
+    Assert.Equal("Technical Support", secondResult[0].Name);
+}
+
+// 13. Verify creating a category invalidates the cache
+[Fact]
+public async Task CreateCategoryAsync_ShouldInvalidateCache()
+{
+    // Arrange
+    using var context = TestDbContextFactory.Create();
+    using var cache = new MemoryCache(new MemoryCacheOptions());
+
+    var service = new CategoryService(context, cache);
+
+    // Populate cache with an empty category list
+    var initialResult = await service.GetAllCategoriesAsync();
+
+    Assert.Empty(initialResult);
+
+    var dto = new CreateCategoryDto
+    {
+        Name = "Technical Support",
+        Description = "Technical support"
+    };
+
+    // Act
+    await service.CreateCategoryAsync(dto);
+
+    var updatedResult = await service.GetAllCategoriesAsync();
+
+    // Assert
+    Assert.Single(updatedResult);
+    Assert.Equal("Technical Support", updatedResult[0].Name);
+}
+
+// 14. Verify updating a category invalidates the cache
+[Fact]
+public async Task UpdateCategoryAsync_ShouldInvalidateCache()
+{
+    // Arrange
+    using var context = TestDbContextFactory.Create();
+    using var cache = new MemoryCache(new MemoryCacheOptions());
+
+    var category = await AddCategoryAsync(
+        context, "Technical Support");
+
+    var service = new CategoryService(context, cache);
+
+    // Populate cache
+    var initialResult = await service.GetAllCategoriesAsync();
+
+    Assert.Equal("Technical Support", initialResult[0].Name);
+
+    var dto = new UpdateCategoryDto
+    {
+        Name = "Software Support",
+        Description = "Software-related support"
+    };
+
+    // Act
+    await service.UpdateCategoryAsync(category.Id, dto);
+
+    var updatedResult = await service.GetAllCategoriesAsync();
+
+    // Assert
+    Assert.Equal("Software Support", updatedResult[0].Name);
+}
+
+// 15. Verify deactivating a category invalidates the cache
+[Fact]
+public async Task DeactivateCategoryAsync_ShouldInvalidateCache()
+{
+    // Arrange
+    using var context = TestDbContextFactory.Create();
+    using var cache = new MemoryCache(new MemoryCacheOptions());
+
+    var category = await AddCategoryAsync(
+        context, "Technical Support");
+
+    var service = new CategoryService(context, cache);
+
+    // Populate cache
+    var initialResult = await service.GetAllCategoriesAsync();
+
+    Assert.Single(initialResult);
+
+    // Act
+    await service.DeactivateCategoryAsync(category.Id);
+
+    var updatedResult = await service.GetAllCategoriesAsync();
+
+    // Assert
+    Assert.Empty(updatedResult);
+}
 }
