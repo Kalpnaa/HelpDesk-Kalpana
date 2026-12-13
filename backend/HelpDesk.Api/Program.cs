@@ -113,6 +113,7 @@ builder.Services.AddHttpClient<IOllamaService, OllamaService>(client =>
 builder.Services.AddScoped<IKnowledgeArticleService, KnowledgeArticleService>();
 
 builder.Services.AddSignalR();
+builder.Services.AddMemoryCache();
 
 // Add services to the container.
 builder.Services.AddControllers()
