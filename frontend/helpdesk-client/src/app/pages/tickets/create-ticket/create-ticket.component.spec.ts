@@ -278,8 +278,9 @@ describe('CreateTicketComponent', () => {
 
     component.onSubmit();
 
-    expect(component.successMessage)
-      .toBe('Ticket TKT-001 created successfully!');
+   expect(component.successMessage).toBe(
+  'Ticket TKT-001 and its attachments were submitted successfully!'
+);
   });
 
   it('should reset the form after successful ticket creation', () => {

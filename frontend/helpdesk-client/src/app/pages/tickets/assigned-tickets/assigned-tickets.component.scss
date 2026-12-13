@@ -185,3 +185,70 @@ button {
   border-radius: 6px;
   font-weight: 600;
 }
+
+
+
+.agent-attachments-panel {
+  margin-top: 24px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e8e1ed;
+  border-radius: 12px;
+
+  .attachments-header {
+    margin-bottom: 18px;
+
+    h3 {
+      margin: 0 0 5px;
+      color: #30213d;
+    }
+
+    p {
+      margin: 0;
+      color: #777;
+      font-size: 13px;
+    }
+  }
+}
+
+.agent-attachment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #eee8f1;
+
+  .attachment-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+
+    strong {
+      color: #30213d;
+      overflow-wrap: anywhere;
+    }
+
+    span {
+      color: #777;
+      font-size: 13px;
+    }
+  }
+
+  .attachment-download,
+  button {
+    flex-shrink: 0;
+  }
+}
+
+.attachment-toggle {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .agent-attachment-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

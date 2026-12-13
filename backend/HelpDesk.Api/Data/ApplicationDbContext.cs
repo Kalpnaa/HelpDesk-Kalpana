@@ -17,6 +17,7 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Category> Categories { get; set; }
     public DbSet<KnowledgeArticle> KnowledgeArticles { get; set; }
+    public DbSet<TicketAttachment> TicketAttachments { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -173,6 +174,34 @@ public class ApplicationDbContext : DbContext
         .WithMany()
         .HasForeignKey(a => a.ReviewedById)
         .OnDelete(DeleteBehavior.Restrict);
+});
+modelBuilder.Entity<TicketAttachment>(entity =>
+{
+    entity.HasKey(a => a.Id);
+
+    entity.Property(a => a.OriginalFileName)
+        .IsRequired()
+        .HasMaxLength(255);
+
+    entity.Property(a => a.StoredFileName)
+        .IsRequired()
+        .HasMaxLength(100);
+
+    entity.Property(a => a.ContentType)
+        .IsRequired()
+        .HasMaxLength(100);
+
+    entity.HasOne(a => a.Ticket)
+        .WithMany()
+        .HasForeignKey(a => a.TicketId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    entity.HasOne(a => a.UploadedBy)
+        .WithMany()
+        .HasForeignKey(a => a.UploadedById)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasIndex(a => new { a.TicketId, a.UploadedAt });
 });
     }
 }

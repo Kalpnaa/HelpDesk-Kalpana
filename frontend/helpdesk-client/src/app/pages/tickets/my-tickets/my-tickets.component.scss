@@ -144,3 +144,72 @@ table {
   justify-content: space-between;
   align-items: center;
 }
+
+
+
+.attachments-panel {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #e8e2ec;
+  border-radius: 12px;
+  background: #ffffff;
+
+  h3 {
+    margin: 0 0 18px;
+    color: #403352;
+    font-size: 16px;
+  }
+}
+
+.attachment-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid #eee9f1;
+}
+
+.attachment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-wrap: anywhere;
+
+  strong {
+    color: #403352;
+    font-size: 13px;
+  }
+
+  small {
+    color: #918a96;
+    font-size: 11px;
+  }
+}
+
+.attachment-button {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: #514268;
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #403352;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 600px) {
+  .attachment-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
