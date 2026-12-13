@@ -1,22 +1,44 @@
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { TicketService } from '../../../services/ticket.service';
-import { TicketResponse, TicketStatus } from '../../../models/ticket.model';
+import {
+  TicketResponse,
+  TicketStatus,
+  TicketAttachment
+} from '../../../models/ticket.model';
+
 import { TicketChatComponent } from '../../../shared/ticket-chat/ticket-chat.component';
 
 @Component({
   selector: 'app-assigned-tickets',
   standalone: true,
-  imports: [CommonModule,TicketChatComponent],
+  imports: [CommonModule, TicketChatComponent],
   templateUrl: './assigned-tickets.component.html',
   styleUrl: './assigned-tickets.component.scss',
 })
 export class AssignedTicketsComponent implements OnInit {
+
   tickets: TicketResponse[] = [];
   loading = false;
   errorMessage = '';
+
   updatingTicketIds = new Set<number>();
+
+  // Chat
+  selectedTicketId: number | null = null;
+
+  // Attachments
+  expandedTicketId: number | null = null;
+
+  attachmentsByTicket: Record<number, TicketAttachment[]> = {};
+
+  loadedAttachmentTicketIds = new Set<number>();
+  loadingAttachmentTicketIds = new Set<number>();
+  downloadingAttachmentIds = new Set<number>();
+
+  attachmentErrors: Record<number, string> = {};
 
   constructor(private ticketService: TicketService) {}
 
@@ -24,15 +46,17 @@ export class AssignedTicketsComponent implements OnInit {
     this.loadAssignedTickets();
   }
 
-  selectedTicketId: number | null = null;
+  // ---------------- CHAT ----------------
 
-openChat(ticketId: number): void {
-  this.selectedTicketId = ticketId;
-}
+  openChat(ticketId: number): void {
+    this.selectedTicketId = ticketId;
+  }
 
-closeChat(): void {
-  this.selectedTicketId = null;
-}
+  closeChat(): void {
+    this.selectedTicketId = null;
+  }
+
+  // ---------------- TICKETS ----------------
 
   loadAssignedTickets(): void {
     this.loading = true;
@@ -67,7 +91,10 @@ closeChat(): void {
       return;
     }
 
-    this.updatingTicketIds = new Set([...this.updatingTicketIds, ticket.id]);
+    this.updatingTicketIds = new Set([
+      ...this.updatingTicketIds,
+      ticket.id
+    ]);
 
     this.errorMessage = '';
 
@@ -89,5 +116,139 @@ closeChat(): void {
           this.updatingTicketIds = updatedIds;
         },
       });
+  }
+
+  // ---------------- ATTACHMENTS ----------------
+
+  toggleAttachments(ticketId: number): void {
+    if (this.expandedTicketId === ticketId) {
+      this.expandedTicketId = null;
+      return;
+    }
+
+    this.expandedTicketId = ticketId;
+
+    // Avoid requesting the same attachment list repeatedly.
+    if (!this.loadedAttachmentTicketIds.has(ticketId)) {
+      this.loadAttachments(ticketId);
+    }
+  }
+
+  loadAttachments(ticketId: number): void {
+    this.loadingAttachmentTicketIds = new Set([
+      ...this.loadingAttachmentTicketIds,
+      ticketId
+    ]);
+
+    const errors = { ...this.attachmentErrors };
+    delete errors[ticketId];
+    this.attachmentErrors = errors;
+
+    this.ticketService.getAttachments(ticketId).subscribe({
+      next: (attachments) => {
+        this.attachmentsByTicket = {
+          ...this.attachmentsByTicket,
+          [ticketId]: attachments
+        };
+
+        this.loadedAttachmentTicketIds = new Set([
+          ...this.loadedAttachmentTicketIds,
+          ticketId
+        ]);
+
+        this.loadingAttachmentTicketIds = this.removeFromSet(
+          this.loadingAttachmentTicketIds,
+          ticketId
+        );
+      },
+      error: () => {
+        this.attachmentErrors = {
+          ...this.attachmentErrors,
+          [ticketId]: 'Unable to load attachments. Please try again.'
+        };
+
+        this.loadingAttachmentTicketIds = this.removeFromSet(
+          this.loadingAttachmentTicketIds,
+          ticketId
+        );
+      }
+    });
+  }
+
+  retryLoadAttachments(ticketId: number): void {
+    this.loadAttachments(ticketId);
+  }
+
+  isLoadingAttachments(ticketId: number): boolean {
+    return this.loadingAttachmentTicketIds.has(ticketId);
+  }
+
+  isDownloading(attachmentId: number): boolean {
+    return this.downloadingAttachmentIds.has(attachmentId);
+  }
+
+  downloadAttachment(
+    ticketId: number,
+    attachment: TicketAttachment
+  ): void {
+    this.downloadingAttachmentIds = new Set([
+      ...this.downloadingAttachmentIds,
+      attachment.id
+    ]);
+
+    this.ticketService
+      .downloadAttachment(ticketId, attachment.id)
+      .subscribe({
+        next: (blob) => {
+          const url = window.URL.createObjectURL(blob);
+
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = attachment.originalFileName;
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          window.URL.revokeObjectURL(url);
+
+          this.downloadingAttachmentIds = this.removeFromSet(
+            this.downloadingAttachmentIds,
+            attachment.id
+          );
+        },
+        error: () => {
+          this.attachmentErrors = {
+            ...this.attachmentErrors,
+            [ticketId]: `Unable to download ${attachment.originalFileName}.`
+          };
+
+          this.downloadingAttachmentIds = this.removeFromSet(
+            this.downloadingAttachmentIds,
+            attachment.id
+          );
+        }
+      });
+  }
+
+  formatFileSize(bytes: number): string {
+    if (bytes < 1024) {
+      return `${bytes} B`;
+    }
+
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  private removeFromSet<T>(
+    currentSet: Set<T>,
+    value: T
+  ): Set<T> {
+    const updatedSet = new Set(currentSet);
+    updatedSet.delete(value);
+    return updatedSet;
   }
 }

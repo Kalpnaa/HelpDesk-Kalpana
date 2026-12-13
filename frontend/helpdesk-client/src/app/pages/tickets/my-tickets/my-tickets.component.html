@@ -14,14 +14,17 @@
     {{ errorMessage }}
   </div>
 
-  <div *ngIf="!loading && !errorMessage && tickets.length === 0"
-       class="empty-message">
+  <div
+    *ngIf="!loading && !errorMessage && tickets.length === 0"
+    class="empty-message"
+  >
     You haven't submitted any tickets yet.
   </div>
 
-  <div class="table-wrapper"
-       *ngIf="!loading && tickets.length > 0">
-
+  <div
+    class="table-wrapper"
+    *ngIf="!loading && tickets.length > 0"
+  >
     <table>
       <thead>
         <tr>
@@ -31,6 +34,7 @@
           <th>Priority</th>
           <th>Status</th>
           <th>Created Date</th>
+          <th>Attachments</th>
           <th>Chat</th>
         </tr>
       </thead>
@@ -41,39 +45,124 @@
           <td>{{ ticket.ticketNumber }}</td>
           <td>{{ ticket.title }}</td>
           <td>{{ ticket.categoryName }}</td>
+
           <td>
-            <span class="priority"
-                  [ngClass]="ticket.priority.toLowerCase()">
+            <span
+              class="priority"
+              [ngClass]="ticket.priority.toLowerCase()"
+            >
               {{ ticket.priority }}
             </span>
           </td>
+
           <td>
-            <span class="status"
-                  [ngClass]="ticket.status.toLowerCase()">
+            <span
+              class="status"
+              [ngClass]="ticket.status.toLowerCase()"
+            >
               {{ ticket.status }}
             </span>
           </td>
+
           <td>{{ ticket.createdAt | date:'mediumDate' }}</td>
+
           <td>
-  <button
-    type="button"
-    class="chat-button"
-    (click)="openChat(ticket.id)">
-    Chat
-  </button>
-</td>
+            <button
+              type="button"
+              class="attachment-button"
+              (click)="toggleAttachments(ticket.id)"
+            >
+              {{
+                expandedTicketId === ticket.id
+                  ? 'Hide'
+                  : 'View'
+              }}
+            </button>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="chat-button"
+              (click)="openChat(ticket.id)"
+            >
+              Chat
+            </button>
+          </td>
         </tr>
       }
       </tbody>
     </table>
-
   </div>
+
+  <!-- Attachment panel -->
+  <div
+    *ngIf="expandedTicketId !== null"
+    class="attachments-panel"
+  >
+    <h3>Attachments for Ticket #{{ expandedTicketId }}</h3>
+
+    <div *ngIf="isLoadingAttachments(expandedTicketId)">
+      Loading attachments...
+    </div>
+
+    <div *ngIf="attachmentErrorMessage" class="error-message">
+      {{ attachmentErrorMessage }}
+    </div>
+
+    <ng-container
+      *ngIf="
+        !isLoadingAttachments(expandedTicketId) &&
+        attachmentsByTicket[expandedTicketId]
+      "
+    >
+      <p *ngIf="attachmentsByTicket[expandedTicketId].length === 0">
+        No attachments have been uploaded for this ticket.
+      </p>
+
+      <div
+        *ngFor="let attachment of attachmentsByTicket[expandedTicketId]"
+        class="attachment-item"
+      >
+        <div class="attachment-info">
+          <strong>{{ attachment.originalFileName }}</strong>
+
+          <small>
+            {{ formatFileSize(attachment.fileSize) }}
+            · Uploaded by {{ attachment.uploadedByName }}
+            · {{ attachment.uploadedAt | date:'medium' }}
+          </small>
+        </div>
+
+        <button
+          type="button"
+          class="attachment-button"
+          [disabled]="isDownloading(attachment.id)"
+          (click)="downloadAttachment(expandedTicketId, attachment)"
+        >
+          {{
+            isDownloading(attachment.id)
+              ? 'Downloading...'
+              : 'Download'
+          }}
+        </button>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Existing chat functionality -->
   <div *ngIf="selectedTicketId !== null" class="chat-section">
-  <div class="chat-section-header">
-    <h3>Ticket #{{ selectedTicketId }}</h3>
-    <button type="button" (click)="closeChat()">Close Chat</button>
+    <div class="chat-section-header">
+      <h3>Ticket #{{ selectedTicketId }}</h3>
+
+      <button type="button" (click)="closeChat()">
+        Close Chat
+      </button>
+    </div>
+
+    <app-ticket-chat
+      [ticketId]="selectedTicketId"
+    ></app-ticket-chat>
   </div>
 
-  <app-ticket-chat [ticketId]="selectedTicketId"></app-ticket-chat>
-</div>
 </div>

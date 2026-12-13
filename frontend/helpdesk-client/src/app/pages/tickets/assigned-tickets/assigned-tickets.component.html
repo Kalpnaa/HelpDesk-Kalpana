@@ -1,3 +1,4 @@
+
 <div class="tickets-container">
 
   <div class="page-header">
@@ -33,6 +34,7 @@
           <th>Deadline</th>
           <th>SLA Status</th>
           <th>Update Status</th>
+          <th>Attachments</th>
           <th>Chat</th>
         </tr>
       </thead>
@@ -41,8 +43,11 @@
         @for (ticket of tickets; track ticket.id) {
   <tr>
           <td>{{ ticket.ticketNumber }}</td>
+
           <td>{{ ticket.title }}</td>
+
           <td>{{ ticket.createdByName }}</td>
+
           <td>{{ ticket.categoryName }}</td>
 
           <td>
@@ -102,11 +107,28 @@
             </button>
           </td>
 
+          <!-- Attachments -->
+          <td>
+            <button
+              type="button"
+              class="attachment-toggle"
+              (click)="toggleAttachments(ticket.id)">
+              {{
+                expandedTicketId === ticket.id
+                  ? 'Hide'
+                  : 'View'
+              }}
+              Attachments
+            </button>
+          </td>
+
+          <!-- Chat -->
           <td>
             <button type="button" (click)="openChat(ticket.id)">
               Chat
             </button>
           </td>
+
         </tr>
       }
       </tbody>
@@ -114,13 +136,91 @@
 
   </div>
 
-  <div *ngIf="selectedTicketId !== null" class="chat-section">
-    <div class="chat-section-header">
-      <h3>Ticket #{{ selectedTicketId }}</h3>
-      <button type="button" (click)="closeChat()">Close Chat</button>
+  <!-- Attachment details -->
+  <div
+    *ngIf="expandedTicketId !== null"
+    class="agent-attachments-panel">
+
+    <div class="attachments-header">
+      <div>
+        <h3>Ticket Attachments</h3>
+        <p>Ticket ID: {{ expandedTicketId }}</p>
+      </div>
     </div>
 
-    <app-ticket-chat [ticketId]="selectedTicketId"></app-ticket-chat>
+    <div *ngIf="isLoadingAttachments(expandedTicketId)"
+         class="message">
+      Loading attachments...
+    </div>
+
+    <div *ngIf="attachmentErrors[expandedTicketId]"
+         class="error-message">
+      {{ attachmentErrors[expandedTicketId] }}
+
+      <button
+        type="button"
+        (click)="retryLoadAttachments(expandedTicketId)">
+        Retry
+      </button>
+    </div>
+
+    <div
+      *ngIf="!isLoadingAttachments(expandedTicketId)
+        && !attachmentErrors[expandedTicketId]
+        && attachmentsByTicket[expandedTicketId]?.length === 0"
+      class="empty-message">
+      No attachments have been uploaded for this ticket.
+    </div>
+
+    <div
+      *ngFor="let attachment of attachmentsByTicket[expandedTicketId] || []"
+      class="agent-attachment-item">
+
+      <div class="attachment-info">
+        <strong>{{ attachment.originalFileName }}</strong>
+
+        <span>{{ formatFileSize(attachment.fileSize) }}</span>
+
+        <span>Uploaded by: {{ attachment.uploadedByName }}</span>
+
+        <span>
+          {{ attachment.uploadedAt | date:'medium' }}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="attachment-download"
+        (click)="downloadAttachment(expandedTicketId, attachment)"
+        [disabled]="isDownloading(attachment.id)">
+
+        {{
+          isDownloading(attachment.id)
+            ? 'Downloading...'
+            : 'Download'
+        }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Chat section -->
+  <div *ngIf="selectedTicketId !== null" class="chat-section">
+
+    <div class="chat-section-header">
+      <h3>Ticket #{{ selectedTicketId }}</h3>
+
+      <button type="button" (click)="closeChat()">
+        Close Chat
+      </button>
+    </div>
+
+    <app-ticket-chat
+      [ticketId]="selectedTicketId">
+    </app-ticket-chat>
+
   </div>
 
 </div>

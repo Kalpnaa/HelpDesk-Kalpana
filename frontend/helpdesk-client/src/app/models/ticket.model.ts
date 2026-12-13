@@ -34,6 +34,19 @@ export interface TicketResponse {
 }
 
 
+export interface TicketAttachment {
+  id: number;
+  ticketId: number;
+  originalFileName: string;
+  contentType: string;
+  fileSize: number;
+  uploadedAt: string;
+  uploadedById: number;
+  uploadedByName: string;
+}
+
+
+
 export type TicketPriority = 'Low' | 'Medium' | 'High' | 'Critical';
 
 export type TicketStatus =

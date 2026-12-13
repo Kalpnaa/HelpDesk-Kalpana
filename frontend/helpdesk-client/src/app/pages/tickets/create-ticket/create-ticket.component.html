@@ -12,7 +12,6 @@
   <div *ngIf="errorMessage" class="error-message">
     {{ errorMessage }}
 
-    <!-- Backend validation errors -->
     <ul *ngIf="backendValidationErrors.length > 0">
       @for (error of backendValidationErrors; track $index) {
         <li>{{ error }}</li>
@@ -31,7 +30,6 @@
     class="ticket-form"
   >
 
-    <!-- Title -->
     <div class="form-group">
       <label for="title">Ticket Title</label>
 
@@ -55,7 +53,6 @@
       </small>
     </div>
 
-    <!-- Description -->
     <div class="form-group">
       <label for="description">Description</label>
 
@@ -79,7 +76,6 @@
       </small>
     </div>
 
-    <!-- Category -->
     <div class="form-group">
       <label for="category">Category</label>
 
@@ -98,7 +94,6 @@
       </small>
     </div>
 
-    <!-- Priority -->
     <div class="form-group">
       <label for="priority">Priority</label>
 
@@ -111,12 +106,52 @@
       </select>
     </div>
 
-    <!-- Submit -->
+    <!-- Attachments -->
+    <div class="form-group">
+      <label for="attachments">Attachments (Optional)</label>
+
+      <input
+        id="attachments"
+        type="file"
+        multiple
+        accept=".pdf,.png,.jpg,.jpeg,.txt,.docx"
+        (change)="onFilesSelected($event)"
+        [disabled]="submitting || createdTicketId !== null"
+      />
+
+      <small>
+        Maximum 5 files, 10 MB each.
+        Allowed: PDF, PNG, JPG, JPEG, TXT, DOCX.
+      </small>
+
+      <div *ngIf="selectedFiles.length > 0" class="selected-files">
+        <div
+          *ngFor="let file of selectedFiles; let i = index"
+          class="selected-file"
+        >
+          <span>{{ file.name }}</span>
+
+          <button
+            type="button"
+            class="remove-file"
+            (click)="removeFile(i)"
+            [disabled]="submitting"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+
     <button
       type="submit"
       [disabled]="submitting || loading"
     >
-      {{ submitting ? 'Creating Ticket...' : 'Submit Ticket' }}
+      {{
+        submitting
+          ? (createdTicketId !== null ? 'Uploading...' : 'Creating Ticket...')
+          : (createdTicketId !== null ? 'Retry Attachment Upload' : 'Submit Ticket')
+      }}
     </button>
 
   </form>
