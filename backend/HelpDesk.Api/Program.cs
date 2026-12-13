@@ -56,21 +56,21 @@ builder.Services.AddAuthentication(options =>
     };
 
     options.Events = new JwtBearerEvents
-{
-    OnMessageReceived = context =>
     {
-        var accessToken = context.Request.Query["access_token"];
-        var path = context.HttpContext.Request.Path;
-
-        if (!string.IsNullOrEmpty(accessToken) &&
-            path.StartsWithSegments("/hubs/ticket-chat"))
+        OnMessageReceived = context =>
         {
-            context.Token = accessToken;
-        }
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
 
-        return Task.CompletedTask;
-    }
-};
+            if (!string.IsNullOrEmpty(accessToken) &&
+                path.StartsWithSegments("/hubs/ticket-chat"))
+            {
+                context.Token = accessToken;
+            }
+
+            return Task.CompletedTask;
+        }
+    };
 });
 
 
@@ -82,7 +82,7 @@ builder.Services.AddCors(options =>
         policy.WithOrigins("http://localhost:4200")
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials();;
+              .AllowCredentials(); ;
     });
 });
 
@@ -100,7 +100,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<ITicketMessageService, TicketMessageService>();
-
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddHttpClient<IOllamaService, OllamaService>(client =>
 {
     var ollamaUrl = builder.Configuration["Ollama:BaseUrl"]
