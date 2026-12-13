@@ -11,10 +11,27 @@ namespace HelpDesk.Api.Services;
 public class TicketService : ITicketService
 {
     private readonly ApplicationDbContext _context;
+    private readonly TimeProvider _timeProvider;
 
-    public TicketService(ApplicationDbContext context)
+    public TicketService(
+        ApplicationDbContext context,
+        TimeProvider timeProvider)
     {
         _context = context;
+        _timeProvider = timeProvider;
+    }
+
+    // Always get the current instant from the injected clock.
+    private DateTimeOffset GetCurrentUtcTime()
+    {
+        return _timeProvider.GetUtcNow();
+    }
+
+    // Convert existing UTC DateTime database values to DateTimeOffset.
+    private static DateTimeOffset ToUtcOffset(DateTime value)
+    {
+        var utcValue = DateTime.SpecifyKind(value, DateTimeKind.Utc);
+        return new DateTimeOffset(utcValue);
     }
 
     // 1. Customer creates a ticket
@@ -22,18 +39,16 @@ public class TicketService : ITicketService
         CreateTicketDto dto,
         int createdById)
     {
-        // Check whether the selected category exists and is active
         var categoryExists = await _context.Categories.AnyAsync(
             c => c.Id == dto.CategoryId && c.IsActive);
 
         if (!categoryExists)
-        {
             return null;
-        }
 
-        // Generate a unique ticket number
+        var now = GetCurrentUtcTime();
+
         var ticketNumber =
-            $"HD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            $"HD-{now.UtcDateTime:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
         var ticket = new Ticket
         {
@@ -44,7 +59,7 @@ public class TicketService : ITicketService
             Priority = dto.Priority,
             Status = TicketStatus.New,
             CreatedById = createdById,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = now.UtcDateTime
         };
 
         _context.Tickets.Add(ticket);
@@ -65,7 +80,8 @@ public class TicketService : ITicketService
             .OrderByDescending(t => t.CreatedAt)
             .ToListAsync();
 
-        return tickets.Select(MapToDto).ToList();
+        var now = GetCurrentUtcTime();
+        return tickets.Select(t => MapToDto(t, now)).ToList();
     }
 
     // 3. Agent views tickets assigned to them
@@ -81,7 +97,8 @@ public class TicketService : ITicketService
             .OrderByDescending(t => t.CreatedAt)
             .ToListAsync();
 
-        return tickets.Select(MapToDto).ToList();
+        var now = GetCurrentUtcTime();
+        return tickets.Select(t => MapToDto(t, now)).ToList();
     }
 
     // 4. Manager/Admin views all tickets
@@ -95,7 +112,8 @@ public class TicketService : ITicketService
             .OrderByDescending(t => t.CreatedAt)
             .ToListAsync();
 
-        return tickets.Select(MapToDto).ToList();
+        var now = GetCurrentUtcTime();
+        return tickets.Select(t => MapToDto(t, now)).ToList();
     }
 
     // 5. Get ticket details by ID
@@ -108,12 +126,9 @@ public class TicketService : ITicketService
             .Include(t => t.AssignedTo)
             .FirstOrDefaultAsync(t => t.Id == id);
 
-        if (ticket == null)
-        {
-            return null;
-        }
-
-        return MapToDto(ticket);
+        return ticket == null
+            ? null
+            : MapToDto(ticket, GetCurrentUtcTime());
     }
 
     // 6. Update ticket status
@@ -128,24 +143,18 @@ public class TicketService : ITicketService
             .FirstOrDefaultAsync(t => t.Id == id);
 
         if (ticket == null)
-        {
             return null;
-        }
-        // Check whether the ticket was already resolved.
+
+        var now = GetCurrentUtcTime();
         bool wasAlreadyResolved = ticket.Status == TicketStatus.Resolved;
 
-        // Update the ticket status.
         ticket.Status = dto.Status;
+        ticket.UpdatedAt = now.UtcDateTime;
 
-        // Update the modification timestamp.
-        ticket.UpdatedAt = DateTime.UtcNow;
-
-        // Record the resolution timestamp only when entering Resolved.
         if (dto.Status == TicketStatus.Resolved && !wasAlreadyResolved)
         {
-            ticket.ResolvedAt = DateTime.UtcNow;
+            ticket.ResolvedAt = now.UtcDateTime;
         }
-        // Clear it if the ticket is reopened or moved to another status.
         else if (dto.Status != TicketStatus.Resolved)
         {
             ticket.ResolvedAt = null;
@@ -153,7 +162,7 @@ public class TicketService : ITicketService
 
         await _context.SaveChangesAsync();
 
-        return MapToDto(ticket);
+        return MapToDto(ticket, now);
     }
 
     // 7. Manager/Admin assigns a ticket to an Agent
@@ -168,49 +177,43 @@ public class TicketService : ITicketService
             .FirstOrDefaultAsync(t => t.Id == id);
 
         if (ticket == null)
-        {
             return null;
-        }
 
-        // Only users with the Agent role can be assigned tickets
         var agent = await _context.Users.FirstOrDefaultAsync(
-            u => u.Id == dto.AssignedToId &&
-                 u.Role == "Agent");
+            u => u.Id == dto.AssignedToId && u.Role == "Agent");
 
         if (agent == null)
-        {
             return null;
-        }
+
+        var now = GetCurrentUtcTime();
 
         ticket.AssignedToId = agent.Id;
         ticket.AssignedTo = agent;
-        ticket.UpdatedAt = DateTime.UtcNow;
+        ticket.UpdatedAt = now.UtcDateTime;
 
         await _context.SaveChangesAsync();
 
-        return MapToDto(ticket);
+        return MapToDto(ticket, now);
     }
 
     // Convert Ticket entity into TicketResponseDto
-    private static TicketResponseDto MapToDto(Ticket ticket)
+    private static TicketResponseDto MapToDto(
+        Ticket ticket,
+        DateTimeOffset now)
     {
-        var now = DateTime.UtcNow;
+        var createdAt = ToUtcOffset(ticket.CreatedAt);
 
-        var createdAt = DateTime.SpecifyKind(
-            ticket.CreatedAt,
-            DateTimeKind.Utc);
+        DateTimeOffset? resolvedAt = ticket.ResolvedAt.HasValue
+            ? ToUtcOffset(ticket.ResolvedAt.Value)
+            : null;
 
-        var resolvedAt = ticket.ResolvedAt.HasValue
-            ? DateTime.SpecifyKind(
-                ticket.ResolvedAt.Value,
-                DateTimeKind.Utc)
-            : (DateTime?)null;
+        // TimeSpan represents the elapsed duration.
+        TimeSpan age = now - createdAt;
 
-        var age = now - createdAt;
-
-        var resolutionTime = resolvedAt.HasValue
+        TimeSpan? resolutionTime = resolvedAt.HasValue
             ? resolvedAt.Value - createdAt
-            : (TimeSpan?)null;
+            : null;
+
         var slaHours = ticket.Priority switch
         {
             TicketPriority.Low => 72,
@@ -220,14 +223,16 @@ public class TicketService : ITicketService
             _ => 48
         };
 
-        var deadlineAt = createdAt.AddHours(slaHours);
+        // DateTimeOffset keeps the offset explicit during calculations.
+        DateTimeOffset deadlineAt = createdAt.AddHours(slaHours);
 
-        var isOverdue =
+        bool isOverdue =
             ticket.Status != TicketStatus.Resolved &&
             ticket.Status != TicketStatus.Closed &&
             now > deadlineAt;
 
-        var remainingHours = (deadlineAt - now).TotalHours;
+        TimeSpan remainingTime = deadlineAt - now;
+
         return new TicketResponseDto
         {
             Id = ticket.Id,
@@ -242,26 +247,30 @@ public class TicketService : ITicketService
             CreatedByName = ticket.CreatedBy.FullName,
             AssignedToId = ticket.AssignedToId,
             AssignedToName = ticket.AssignedTo?.FullName,
+
             CreatedAt = DateTime.SpecifyKind(
-    ticket.CreatedAt,
-    DateTimeKind.Utc),
+                ticket.CreatedAt, DateTimeKind.Utc),
 
             UpdatedAt = ticket.UpdatedAt.HasValue
-    ? DateTime.SpecifyKind(
-        ticket.UpdatedAt.Value,
-        DateTimeKind.Utc)
-    : null,
+                ? DateTime.SpecifyKind(
+                    ticket.UpdatedAt.Value, DateTimeKind.Utc)
+                : null,
+
             ResolvedAt = ticket.ResolvedAt.HasValue
-    ? DateTime.SpecifyKind(ticket.ResolvedAt.Value, DateTimeKind.Utc)
-    : null,
+                ? DateTime.SpecifyKind(
+                    ticket.ResolvedAt.Value, DateTimeKind.Utc)
+                : null,
+
             AgeInHours = Math.Round(age.TotalHours, 2),
 
             ResolutionTimeInHours = resolutionTime.HasValue
-    ? Math.Round(resolutionTime.Value.TotalHours, 2)
-    : null,
-            DeadlineAt = deadlineAt,
+                ? Math.Round(resolutionTime.Value.TotalHours, 2)
+                : null,
+
+            DeadlineAt = deadlineAt.UtcDateTime,
             IsOverdue = isOverdue,
-            RemainingHours = Math.Round(remainingHours, 2)
+            RemainingHours = Math.Round(
+                remainingTime.TotalHours, 2)
         };
     }
 }

@@ -30,6 +30,25 @@ public class TicketServiceTests
 
         return user;
     }
+    private sealed class ManualTimeProvider : TimeProvider
+    {
+        private DateTimeOffset _utcNow;
+
+        public ManualTimeProvider(DateTimeOffset initialTime)
+        {
+            _utcNow = initialTime.ToUniversalTime();
+        }
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return _utcNow;
+        }
+
+        public void Advance(TimeSpan duration)
+        {
+            _utcNow = _utcNow.Add(duration);
+        }
+    }
 
     // Helper: Create a test category
     private static async Task<Category> AddCategoryAsync(
@@ -87,7 +106,7 @@ public class TicketServiceTests
         var category = await AddCategoryAsync(context);
         var customer = await AddUserAsync(context, "Test Customer", "Customer");
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         var dto = new CreateTicketDto
         {
@@ -121,7 +140,7 @@ public class TicketServiceTests
         var category = await AddCategoryAsync(context, false);
         var customer = await AddUserAsync(context, "Test Customer", "Customer");
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         var dto = new CreateTicketDto
         {
@@ -152,7 +171,7 @@ public class TicketServiceTests
         await AddTicketAsync(context, category, customer1);
         await AddTicketAsync(context, category, customer2);
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         // Act
         var result = await service.GetMyTicketsAsync(customer1.Id);
@@ -178,7 +197,7 @@ public class TicketServiceTests
         await AddTicketAsync(context, category, customer, agent1);
         await AddTicketAsync(context, category, customer, agent2);
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         // Act
         var result = await service.GetAssignedTicketsAsync(agent1.Id);
@@ -202,7 +221,7 @@ public class TicketServiceTests
         await AddTicketAsync(context, category, customer1);
         await AddTicketAsync(context, category, customer2);
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         // Act
         var result = await service.GetAllTicketsAsync();
@@ -222,7 +241,7 @@ public class TicketServiceTests
         var customer = await AddUserAsync(context, "Test Customer", "Customer");
         var ticket = await AddTicketAsync(context, category, customer);
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         // Act
         var result = await service.GetTicketByIdAsync(ticket.Id);
@@ -241,7 +260,7 @@ public class TicketServiceTests
     {
         // Arrange
         using var context = TestDbContextFactory.Create();
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         // Act
         var result = await service.GetTicketByIdAsync(999);
@@ -261,7 +280,7 @@ public class TicketServiceTests
         var customer = await AddUserAsync(context, "Test Customer", "Customer");
         var ticket = await AddTicketAsync(context, category, customer);
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         var dto = new UpdateTicketStatusDto
         {
@@ -283,7 +302,7 @@ public class TicketServiceTests
     {
         // Arrange
         using var context = TestDbContextFactory.Create();
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         var dto = new UpdateTicketStatusDto
         {
@@ -309,7 +328,7 @@ public class TicketServiceTests
         var agent = await AddUserAsync(context, "Test Agent", "Agent");
         var ticket = await AddTicketAsync(context, category, customer);
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         var dto = new AssignTicketDto
         {
@@ -338,7 +357,7 @@ public class TicketServiceTests
         var anotherCustomer = await AddUserAsync(context, "Another Customer", "Customer");
         var ticket = await AddTicketAsync(context, category, customer);
 
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         var dto = new AssignTicketDto
         {
@@ -361,7 +380,7 @@ public class TicketServiceTests
         using var context = TestDbContextFactory.Create();
 
         var agent = await AddUserAsync(context, "Test Agent", "Agent");
-        var service = new TicketService(context);
+        var service = new TicketService(context, TimeProvider.System);
 
         var dto = new AssignTicketDto
         {
@@ -374,4 +393,107 @@ public class TicketServiceTests
         // Assert
         Assert.Null(result);
     }
+
+
+
+[Fact]
+public async Task GetTicketByIdAsync_ShouldCalculateAgeAndOverdueUsingInjectedTime()
+{
+    // Arrange
+    using var context = TestDbContextFactory.Create();
+
+    var category = await AddCategoryAsync(context);
+    var customer = await AddUserAsync(
+        context, "Test Customer", "Customer");
+
+    var ticket = await AddTicketAsync(context, category, customer);
+
+    var fixedNow = new DateTimeOffset(
+        2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+
+    ticket.CreatedAt = fixedNow.AddHours(-50).UtcDateTime;
+    await context.SaveChangesAsync();
+
+    var clock = new ManualTimeProvider(fixedNow);
+    var service = new TicketService(context, clock);
+
+    // Act
+    var result = await service.GetTicketByIdAsync(ticket.Id);
+
+    // Assert
+    Assert.NotNull(result);
+    Assert.Equal(50, result.AgeInHours);
+    Assert.True(result.IsOverdue);
+    Assert.Equal(-2, result.RemainingHours);
+}
+
+[Fact]
+public async Task UpdateTicketStatusAsync_ShouldUseInjectedTimeForResolution()
+{
+    // Arrange
+    using var context = TestDbContextFactory.Create();
+
+    var category = await AddCategoryAsync(context);
+    var customer = await AddUserAsync(
+        context, "Test Customer", "Customer");
+
+    var ticket = await AddTicketAsync(context, category, customer);
+
+    var fixedNow = new DateTimeOffset(
+        2026, 12, 13, 15, 30, 0, TimeSpan.Zero);
+
+    var clock = new ManualTimeProvider(fixedNow);
+    var service = new TicketService(context, clock);
+
+    var dto = new UpdateTicketStatusDto
+    {
+        Status = TicketStatus.Resolved
+    };
+
+    // Act
+    var result = await service.UpdateTicketStatusAsync(ticket.Id, dto);
+
+    // Assert
+    Assert.NotNull(result);
+    Assert.Equal(TicketStatus.Resolved, result.Status);
+    Assert.Equal(fixedNow.UtcDateTime, result.UpdatedAt);
+    Assert.Equal(fixedNow.UtcDateTime, result.ResolvedAt);
+}
+
+[Fact]
+public async Task GetTicketByIdAsync_ShouldUpdateAgeWhenClockAdvances()
+{
+    // Arrange
+    using var context = TestDbContextFactory.Create();
+
+    var category = await AddCategoryAsync(context);
+    var customer = await AddUserAsync(
+        context, "Test Customer", "Customer");
+
+    var ticket = await AddTicketAsync(context, category, customer);
+
+    var fixedNow = new DateTimeOffset(
+        2026, 12, 13, 10, 0, 0, TimeSpan.Zero);
+
+    ticket.CreatedAt = fixedNow.AddHours(-5).UtcDateTime;
+    await context.SaveChangesAsync();
+
+    var clock = new ManualTimeProvider(fixedNow);
+    var service = new TicketService(context, clock);
+
+    // Act
+    var firstResult = await service.GetTicketByIdAsync(ticket.Id);
+
+    clock.Advance(TimeSpan.FromHours(3));
+
+    var secondResult = await service.GetTicketByIdAsync(ticket.Id);
+
+    // Assert
+    Assert.NotNull(firstResult);
+    Assert.NotNull(secondResult);
+
+    Assert.Equal(5, firstResult.AgeInHours);
+    Assert.Equal(8, secondResult.AgeInHours);
+}
+
 }
