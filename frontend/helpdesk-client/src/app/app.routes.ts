@@ -1,132 +1,151 @@
+
 import { Routes } from '@angular/router';
-import { RegisterComponent } from './pages/register/register.component';
-import { LoginComponent } from './pages/login/login.component';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
+
 import { authGuard } from './guards/auth.guard';
 import { roleGuard } from './guards/role.guard';
-import { UnauthorizedComponent } from './pages/unauthorized/unauthorized.component';
-import { CreateTicketComponent } from './pages/tickets/create-ticket/create-ticket.component';
-import { MyTicketsComponent } from './pages/tickets/my-tickets/my-tickets.component';
-import { AssignedTicketsComponent } from './pages/tickets/assigned-tickets/assigned-tickets.component';
-import { LandingComponent } from './pages/landing/landing.component';
-import { CustomerDashboardComponent } from './pages/customer/customer-dashboard/customer-dashboard.component';
-import { AgentDashboardComponent } from './pages/agent/agent-dashboard/agent-dashboard.component';
-import { ManagerDashboardComponent as ManagerTicketsComponent} from './pages/tickets/manager-dashboard/manager-dashboard.component';
-import {  ManagerDashboardComponent} from './pages/manager/manager-dashboard/manager-dashboard.component';
-import { AdminDashboardComponent } from './pages/admin/admin-dashboard/admin-dashboard.component';
-import { AdminUsersComponent } from './pages/admin/admin-users/admin-users.component';
-import { CreateUserComponent } from './pages/admin/create-user/create-user.component';
-import { AdminTicketComponent } from './pages/admin/admin-tickets/admin-ticket.component';
-import { CreateCategoriesComponent } from './pages/admin/create-categories/create-categories.component';
-import { AgentKnowledgeArticlesComponent } from './pages/agent/knowledge-articles/agent-knowledge-articles.component';
-import { ManagerKnowledgeArticlesComponent } from './pages/manager/knowledge-articles/manager-knowledge-articles.component';
-import { KnowledgeBaseComponent } from './pages/knowledge-base/knowledge-base.component';
-
 
 export const routes: Routes = [
   {
     path: 'register',
-    component: RegisterComponent,
+    loadComponent: () =>
+      import('./pages/register/register.component')
+        .then(m => m.RegisterComponent)
   },
   {
     path: 'login',
-    component: LoginComponent,
+    loadComponent: () =>
+      import('./pages/login/login.component')
+        .then(m => m.LoginComponent)
   },
   {
     path: 'dashboard',
-    component: DashboardComponent,
     canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/dashboard/dashboard.component')
+        .then(m => m.DashboardComponent)
   },
   {
-  path: '',
-  component: LandingComponent
-},
- 
+    path: '',
+    loadComponent: () =>
+      import('./pages/landing/landing.component')
+        .then(m => m.LandingComponent)
+  },
   {
-  path: 'customer-dashboard',
-  component: CustomerDashboardComponent,
-  canActivate: [authGuard, roleGuard(['Customer'])]
-},
-{
-  path: 'customer/create-ticket',
-  component: CreateTicketComponent,
-  canActivate: [authGuard, roleGuard(['Customer'])]
-},
-{
-  path: 'customer/my-tickets',
-  component: MyTicketsComponent,
-  canActivate: [authGuard, roleGuard(['Customer'])]
-},
-{
-  path: 'agent-dashboard',
-  component: AgentDashboardComponent,
-  canActivate: [authGuard, roleGuard(['Agent'])]
-},
-{
-  path: 'agent/assigned-tickets',
-  component: AssignedTicketsComponent,
-  canActivate: [authGuard, roleGuard(['Agent'])]
-},
-{
-  path: 'manager-dashboard',
-  component: ManagerDashboardComponent,
-  canActivate: [authGuard, roleGuard(['Manager'])]
-},
-{
-  path: 'manager/tickets',
-  component: ManagerTicketsComponent,
-  canActivate: [authGuard, roleGuard(['Manager', 'Admin'])]
-},
-{
-  path: 'admin/tickets',
-  component: AdminTicketComponent,
-  canActivate: [authGuard, roleGuard(['Manager', 'Admin'])]
-},
-{
-  path: 'admin-dashboard',
-  component: AdminDashboardComponent,
-  canActivate: [authGuard, roleGuard(['Admin'])]
-},
-{
-  path: 'admin/users',
-  component: AdminUsersComponent,
-  canActivate: [authGuard, roleGuard],
-  data: { roles: ['Admin'] }
-},
-{
-  path: 'admin/create-user',
-  component: CreateUserComponent,
-  canActivate: [authGuard, roleGuard],
-  data: { roles: ['Admin'] }
-},
-{
-  path: 'admin/categories',
-  component: CreateCategoriesComponent,
-  canActivate: [authGuard, roleGuard],
-  data: { roles: ['Admin'] }
-},
-{
-  path: 'agent/knowledge-articles',
-  component: AgentKnowledgeArticlesComponent,
-  canActivate: [authGuard, roleGuard(['Agent'])]
-},
-{
-  path: 'manager/knowledge-articles',
-  component: ManagerKnowledgeArticlesComponent,
-  canActivate: [authGuard, roleGuard(['Manager', 'Admin'])]
-},
-{
-  path: 'knowledge-base',
-  component: KnowledgeBaseComponent,
-  canActivate: [authGuard]
-},
-{
-  path: 'unauthorized',
-  component: UnauthorizedComponent
-},
-
- {
+    path: 'customer-dashboard',
+    canActivate: [authGuard, roleGuard(['Customer'])],
+    loadComponent: () =>
+      import('./pages/customer/customer-dashboard/customer-dashboard.component')
+        .then(m => m.CustomerDashboardComponent)
+  },
+  {
+    path: 'customer/create-ticket',
+    canActivate: [authGuard, roleGuard(['Customer'])],
+    loadComponent: () =>
+      import('./pages/tickets/create-ticket/create-ticket.component')
+        .then(m => m.CreateTicketComponent)
+  },
+  {
+    path: 'customer/my-tickets',
+    canActivate: [authGuard, roleGuard(['Customer'])],
+    loadComponent: () =>
+      import('./pages/tickets/my-tickets/my-tickets.component')
+        .then(m => m.MyTicketsComponent)
+  },
+  {
+    path: 'agent-dashboard',
+    canActivate: [authGuard, roleGuard(['Agent'])],
+    loadComponent: () =>
+      import('./pages/agent/agent-dashboard/agent-dashboard.component')
+        .then(m => m.AgentDashboardComponent)
+  },
+  {
+    path: 'agent/assigned-tickets',
+    canActivate: [authGuard, roleGuard(['Agent'])],
+    loadComponent: () =>
+      import('./pages/tickets/assigned-tickets/assigned-tickets.component')
+        .then(m => m.AssignedTicketsComponent)
+  },
+  {
+    path: 'manager-dashboard',
+    canActivate: [authGuard, roleGuard(['Manager'])],
+    loadComponent: () =>
+      import('./pages/manager/manager-dashboard/manager-dashboard.component')
+        .then(m => m.ManagerDashboardComponent)
+  },
+  {
+    path: 'manager/tickets',
+    canActivate: [authGuard, roleGuard(['Manager', 'Admin'])],
+    loadComponent: () =>
+      import('./pages/tickets/manager-dashboard/manager-dashboard.component')
+        .then(m => m.ManagerDashboardComponent)
+  },
+  {
+    path: 'admin/tickets',
+    canActivate: [authGuard, roleGuard(['Manager', 'Admin'])],
+    loadComponent: () =>
+      import('./pages/admin/admin-tickets/admin-ticket.component')
+        .then(m => m.AdminTicketComponent)
+  },
+  {
+    path: 'admin-dashboard',
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    loadComponent: () =>
+      import('./pages/admin/admin-dashboard/admin-dashboard.component')
+        .then(m => m.AdminDashboardComponent)
+  },
+  {
+    path: 'admin/users',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Admin'] },
+    loadComponent: () =>
+      import('./pages/admin/admin-users/admin-users.component')
+        .then(m => m.AdminUsersComponent)
+  },
+  {
+    path: 'admin/create-user',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Admin'] },
+    loadComponent: () =>
+      import('./pages/admin/create-user/create-user.component')
+        .then(m => m.CreateUserComponent)
+  },
+  {
+    path: 'admin/categories',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Admin'] },
+    loadComponent: () =>
+      import('./pages/admin/create-categories/create-categories.component')
+        .then(m => m.CreateCategoriesComponent)
+  },
+  {
+    path: 'agent/knowledge-articles',
+    canActivate: [authGuard, roleGuard(['Agent'])],
+    loadComponent: () =>
+      import('./pages/agent/knowledge-articles/agent-knowledge-articles.component')
+        .then(m => m.AgentKnowledgeArticlesComponent)
+  },
+  {
+    path: 'manager/knowledge-articles',
+    canActivate: [authGuard, roleGuard(['Manager', 'Admin'])],
+    loadComponent: () =>
+      import('./pages/manager/knowledge-articles/manager-knowledge-articles.component')
+        .then(m => m.ManagerKnowledgeArticlesComponent)
+  },
+  {
+    path: 'knowledge-base',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/knowledge-base/knowledge-base.component')
+        .then(m => m.KnowledgeBaseComponent)
+  },
+  {
+    path: 'unauthorized',
+    loadComponent: () =>
+      import('./pages/unauthorized/unauthorized.component')
+        .then(m => m.UnauthorizedComponent)
+  },
+  {
     path: '**',
-    redirectTo: '',
-  },
+    redirectTo: ''
+  }
 ];

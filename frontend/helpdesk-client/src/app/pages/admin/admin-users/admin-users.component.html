@@ -150,7 +150,8 @@
             </thead>
 
             <tbody>
-              <tr *ngFor="let user of filteredUsers">
+              @for (user of filteredUsers; track user.id) {
+<tr>
                 <td>
                   <div class="user-cell">
                     <div class="user-avatar">
@@ -173,6 +174,7 @@
 
                 <td>{{ user.createdAt | date:'dd MMM yyyy' }}</td>
               </tr>
+            }
             </tbody>
           </table>
         </div>

@@ -41,27 +41,29 @@
     </div>
 
     <div class="ticket-list" *ngIf="!loadingTickets">
-      <div class="ticket-item" *ngFor="let ticket of resolvedTickets">
+      @for (ticket of resolvedTickets; track ticket.id) {
+        <div class="ticket-item">
 
-        <div class="ticket-info">
-          <span class="ticket-number">{{ ticket.ticketNumber }}</span>
-          <h3>{{ ticket.title }}</h3>
-          <p>{{ ticket.categoryName }} · {{ ticket.priority }} Priority</p>
+          <div class="ticket-info">
+            <span class="ticket-number">{{ ticket.ticketNumber }}</span>
+            <h3>{{ ticket.title }}</h3>
+            <p>{{ ticket.categoryName }} · {{ ticket.priority }} Priority</p>
+          </div>
+
+          <button
+            class="primary-button"
+            (click)="generateArticle(ticket)"
+            [disabled]="generatingTicketId !== null"
+          >
+            {{
+              isGenerating(ticket.id)
+                ? 'Generating with Ollama...'
+                : 'Generate Article'
+            }}
+          </button>
+
         </div>
-
-        <button
-          class="primary-button"
-          (click)="generateArticle(ticket)"
-          [disabled]="generatingTicketId !== null"
-        >
-          {{
-            isGenerating(ticket.id)
-              ? 'Generating with Ollama...'
-              : 'Generate Article'
-          }}
-        </button>
-
-      </div>
+      }
     </div>
   </section>
 
@@ -86,9 +88,9 @@
 
       <h3>Steps to Resolve</h3>
       <ol>
-        <li *ngFor="let step of generatedArticle.steps">
-          {{ step }}
-        </li>
+        @for (step of generatedArticle.steps; track $index) {
+          <li>{{ step }}</li>
+        }
       </ol>
 
       <p class="category-line">
@@ -122,15 +124,17 @@
     </div>
 
     <div class="draft-list" *ngIf="!loadingDrafts">
-      <div class="draft-item" *ngFor="let article of drafts">
-        <div>
-          <h3>{{ article.title }}</h3>
-          <p>{{ article.ticketNumber }} · {{ article.category }}</p>
+      @for (article of drafts; track article.id) {
+        <div class="draft-item">
+          <div>
+            <h3>{{ article.title }}</h3>
+            <p>{{ article.ticketNumber }} · {{ article.category }}</p>
+          </div>
+          <span class="status" [ngClass]="article.status.toLowerCase()">
+            {{ article.status }}
+          </span>
         </div>
-        <span class="status" [ngClass]="article.status.toLowerCase()">
-          {{ article.status }}
-        </span>
-      </div>
+      }
     </div>
   </section>
 

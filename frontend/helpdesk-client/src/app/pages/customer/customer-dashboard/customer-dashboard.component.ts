@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -12,7 +12,8 @@ import { TicketResponse } from '../../../models/ticket.model';
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './customer-dashboard.component.html',
-  styleUrl: './customer-dashboard.component.scss'
+  styleUrl: './customer-dashboard.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerDashboardComponent implements OnInit {
 

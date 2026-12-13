@@ -214,7 +214,8 @@
               </thead>
 
               <tbody>
-                <tr *ngFor="let ticket of recentTickets">
+                @for (ticket of recentTickets; track ticket.id) {
+<tr>
                   <td class="ticket-number">
                     {{ ticket.ticketNumber }}
                   </td>
@@ -253,6 +254,7 @@
                     </span>
                   </td>
                 </tr>
+              }
               </tbody>
             </table>
           </div>

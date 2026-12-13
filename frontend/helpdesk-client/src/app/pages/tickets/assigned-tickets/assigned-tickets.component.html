@@ -38,7 +38,8 @@
       </thead>
 
       <tbody>
-        <tr *ngFor="let ticket of tickets">
+        @for (ticket of tickets; track ticket.id) {
+  <tr>
           <td>{{ ticket.ticketNumber }}</td>
           <td>{{ ticket.title }}</td>
           <td>{{ ticket.createdByName }}</td>
@@ -107,6 +108,7 @@
             </button>
           </td>
         </tr>
+      }
       </tbody>
     </table>
 
