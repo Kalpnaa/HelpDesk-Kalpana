@@ -66,17 +66,37 @@ public class KnowledgeArticleService : IKnowledgeArticleService
                 "An approved article already exists for this ticket.");
         }
 
+        // Load the actual conversation in chronological order.
+        // Include sender role, but never expose sender names or email addresses.
         var messages = await _context.TicketMessages
             .AsNoTracking()
             .Where(m => m.TicketId == ticketId)
             .OrderBy(m => m.SentAt)
-            .Select(m => m.Message)
+            .Select(m => new
+            {
+                m.Message,
+                SenderRole = m.Sender.Role
+            })
             .ToListAsync(cancellationToken);
 
+        if (messages.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "This ticket does not have a conversation yet. Add conversation messages before generating an article.");
+        }
+
         var conversation = string.Join(
-            "\n",
-            messages.Select((message, index) =>
-                $"Message {index + 1}: {message}"));
+            Environment.NewLine,
+            messages.Select(message =>
+            {
+                var speaker = message.SenderRole == UserRoles.Customer
+                    ? "Customer"
+                    : message.SenderRole == UserRoles.Agent
+                        ? "Agent"
+                        : "Support staff";
+
+                return $"{speaker}: {message.Message}";
+            }));
 
         var generated = await _ollamaService.GenerateArticleAsync(
             ticket.Title,
