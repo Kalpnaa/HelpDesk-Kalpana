@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy,ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -29,7 +29,8 @@ export class ManagerDashboardComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private ticketService: TicketService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -46,11 +47,13 @@ export class ManagerDashboardComponent implements OnInit {
       next: (response) => {
         this.tickets = response;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
        
         this.errorMessage = 'Unable to load tickets. Please try again.';
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
 
@@ -58,10 +61,12 @@ export class ManagerDashboardComponent implements OnInit {
     this.ticketService.getAgents().subscribe({
       next: (response) => {
         this.agents = response;
+        this.cdr.markForCheck();
       },
       error: () => {
        
         this.agentsError = 'Unable to load agent count.';
+        this.cdr.markForCheck();
       }
     });
   }

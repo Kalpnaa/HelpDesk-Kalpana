@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -27,7 +27,8 @@ export class CustomerDashboardComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private ticketService: TicketService,
-    private router: Router
+    private router: Router,
+     private cdr: ChangeDetectorRef 
   ) {}
 
   ngOnInit(): void {
@@ -43,11 +44,14 @@ export class CustomerDashboardComponent implements OnInit {
       next: (response) => {
         this.tickets = response;
         this.loading = false;
+         this.cdr.markForCheck();
       },
       error: () => {
         
         this.errorMessage = 'Unable to load your tickets. Please try again.';
         this.loading = false;
+
+         this.cdr.markForCheck();
       }
     });
   }
