@@ -3,6 +3,7 @@ using HelpDesk.Api.Data;
 using HelpDesk.Api.DTOs;
 using HelpDesk.Api.Interfaces;
 using HelpDesk.Api.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,7 +49,18 @@ public class AuthService : IAuthService
             registerDto.Password);
 
         _context.Users.Add(user);
+        try
+        {
+            
+        
         await _context.SaveChangesAsync();
+
+        }
+         catch (DbUpdateException exception)
+            when (IsDuplicateEmailException(exception))
+        {
+            return null;
+        }
 
         return new RegisterResponseDto
         {
@@ -100,5 +112,10 @@ public class AuthService : IAuthService
             Role = user.Role,
             Token = _jwtService.GenerateToken(user)
         };
+    }
+    private static bool IsDuplicateEmailException(DbUpdateException exception)
+    {
+        return exception.InnerException is SqlException sqlException
+            && (sqlException.Number == 2601 || sqlException.Number == 2627);
     }
 }

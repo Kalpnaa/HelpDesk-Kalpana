@@ -7,6 +7,7 @@ using HelpDesk.Tests.Helpers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Moq;
+using Microsoft.EntityFrameworkCore;
 
 namespace HelpDesk.Tests;
 
@@ -182,4 +183,103 @@ public class AuthServiceTests
             It.IsAny<string>(),
             It.IsAny<string>()), Times.Never);
     }
+
+    [Fact]
+    public async Task RegisterAsync_ShouldCreateCustomer_WhenRegistrationIsValid()
+    {
+        using var context = TestDbContextFactory.Create();
+
+        var hasher = new Mock<IPasswordHasher<User>>();
+        hasher.Setup(h => h.HashPassword(
+                It.IsAny<User>(),
+                "SecurePassword123"))
+            .Returns("hashed-password");
+
+        var service = new AuthService(
+            context,
+            hasher.Object,
+            CreateJwtService());
+
+        var result = await service.RegisterAsync(new RegisterDto
+        {
+            FullName = "  Test Customer  ",
+            Email = " CUSTOMER@TEST.COM ",
+            Password = "SecurePassword123"
+        });
+
+        Assert.NotNull(result);
+        Assert.Equal("Test Customer", result.FullName);
+        Assert.Equal("customer@test.com", result.Email);
+        Assert.Equal("Customer", result.Role);
+
+        var savedUser = await context.Users.SingleAsync();
+
+        Assert.Equal("hashed-password", savedUser.PasswordHash);
+        Assert.NotEqual("SecurePassword123", savedUser.PasswordHash);
+        Assert.Equal("Customer", savedUser.Role);
+
+        hasher.Verify(h => h.HashPassword(
+            It.IsAny<User>(),
+            "SecurePassword123"), Times.Once);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_ShouldReturnNull_WhenEmailAlreadyExists()
+    {
+        using var context = TestDbContextFactory.Create();
+
+        context.Users.Add(CreateTestUser());
+        await context.SaveChangesAsync();
+
+        var hasher = new Mock<IPasswordHasher<User>>();
+
+        var service = new AuthService(
+            context,
+            hasher.Object,
+            CreateJwtService());
+
+        var result = await service.RegisterAsync(new RegisterDto
+        {
+            FullName = "Another Customer",
+            Email = " CUSTOMER@TEST.COM ",
+            Password = "SecurePassword123"
+        });
+
+        Assert.Null(result);
+        Assert.Single(await context.Users.ToListAsync());
+
+        hasher.Verify(h => h.HashPassword(
+            It.IsAny<User>(),
+            It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_ShouldHashPassword_BeforeSavingUser()
+    {
+        using var context = TestDbContextFactory.Create();
+
+        var hasher = new Mock<IPasswordHasher<User>>();
+
+        hasher.Setup(h => h.HashPassword(
+                It.IsAny<User>(),
+                "MyPassword123"))
+            .Returns("new-secure-hash");
+
+        var service = new AuthService(
+            context,
+            hasher.Object,
+            CreateJwtService());
+
+        await service.RegisterAsync(new RegisterDto
+        {
+            FullName = "Hash Test",
+            Email = "hash@test.com",
+            Password = "MyPassword123"
+        });
+
+        var savedUser = await context.Users.SingleAsync();
+
+        Assert.Equal("new-secure-hash", savedUser.PasswordHash);
+    }
+
 }
