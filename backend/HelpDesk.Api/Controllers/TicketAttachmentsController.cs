@@ -1,6 +1,7 @@
 
 using System.Security.Claims;
 using HelpDesk.Api.Constants;
+using HelpDesk.Api.DTOs;
 using HelpDesk.Api.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,13 +15,16 @@ public class TicketAttachmentsController : ControllerBase
 {
     private readonly ITicketAttachmentService _attachmentService;
     private readonly ITicketService _ticketService;
+    private readonly IAuthorizationService _authorizationService;
 
     public TicketAttachmentsController(
         ITicketAttachmentService attachmentService,
-        ITicketService ticketService)
+        ITicketService ticketService,
+        IAuthorizationService authorizationService)
     {
         _attachmentService = attachmentService;
         _ticketService = ticketService;
+        _authorizationService = authorizationService;
     }
 
     private int GetCurrentUserId()
@@ -29,30 +33,32 @@ public class TicketAttachmentsController : ControllerBase
         return int.TryParse(value, out var id) ? id : 0;
     }
 
-    private async Task<bool> CanAccessTicketAsync(int ticketId)
+    private async Task<(TicketResponseDto? Ticket, bool Allowed)>
+        GetTicketAccessAsync(int ticketId)
     {
         var ticket = await _ticketService.GetTicketByIdAsync(ticketId);
 
         if (ticket == null)
-            return false;
+            return (null, false);
 
-        var userId = GetCurrentUserId();
-        var role = User.FindFirstValue(ClaimTypes.Role);
+        var authorizationResult =
+            await _authorizationService.AuthorizeAsync(
+                User,
+                ticket,
+                AuthorizationPolicies.TicketAccess);
 
-        return role switch
-        {
-            UserRoles.Customer => ticket.CreatedById == userId,
-            UserRoles.Agent => ticket.AssignedToId == userId,
-            UserRoles.Manager => true,
-            UserRoles.Admin => true,
-            _ => false
-        };
+        return (ticket, authorizationResult.Succeeded);
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAttachments(int ticketId)
     {
-        if (!await CanAccessTicketAsync(ticketId))
+        var access = await GetTicketAccessAsync(ticketId);
+
+        if (access.Ticket == null)
+            return NotFound(new { message = "Ticket not found." });
+
+        if (!access.Allowed)
             return Forbid();
 
         var attachments =
@@ -60,7 +66,6 @@ public class TicketAttachmentsController : ControllerBase
 
         return Ok(attachments);
     }
-
 
     [HttpPost]
     [Authorize(Roles = UserRoles.Customer + "," +
@@ -72,7 +77,12 @@ public class TicketAttachmentsController : ControllerBase
         int ticketId,
         [FromForm] List<IFormFile> files)
     {
-        if (!await CanAccessTicketAsync(ticketId))
+        var access = await GetTicketAccessAsync(ticketId);
+
+        if (access.Ticket == null)
+            return NotFound(new { message = "Ticket not found." });
+
+        if (!access.Allowed)
             return Forbid();
 
         var userId = GetCurrentUserId();
@@ -100,13 +110,17 @@ public class TicketAttachmentsController : ControllerBase
         }
     }
 
-
     [HttpGet("{attachmentId:int}/download")]
     public async Task<IActionResult> DownloadAttachment(
         int ticketId,
         int attachmentId)
     {
-        if (!await CanAccessTicketAsync(ticketId))
+        var access = await GetTicketAccessAsync(ticketId);
+
+        if (access.Ticket == null)
+            return NotFound(new { message = "Ticket not found." });
+
+        if (!access.Allowed)
             return Forbid();
 
         var attachment =
@@ -114,12 +128,14 @@ public class TicketAttachmentsController : ControllerBase
                 attachmentId);
 
         if (attachment == null)
+        {
             return NotFound(new
             {
                 message = "Attachment not found."
             });
+        }
 
-        // Prevent downloading an attachment through another ticket's URL.
+        // Ensure the attachment belongs to the ticket in the URL.
         var metadata =
             await _attachmentService.GetAttachmentsAsync(ticketId);
 

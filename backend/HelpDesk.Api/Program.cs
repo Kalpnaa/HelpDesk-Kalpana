@@ -13,6 +13,9 @@ using HelpDesk.Api.Middleware;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 using HelpDesk.Api.Hubs;
+using HelpDesk.Api.Constants;
+using HelpDesk.Api.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -97,7 +100,9 @@ builder.Services.AddHttpClient<IOllamaService, OllamaService>(client =>
 });
 
 builder.Services.AddScoped<IKnowledgeArticleService, KnowledgeArticleService>();
-
+builder.Services.AddScoped<
+    IAuthorizationHandler,
+    TicketAccessHandler>();
 builder.Services.AddSignalR();
 builder.Services.AddMemoryCache();
 
@@ -169,6 +174,7 @@ using (var scope = app.Services.CreateScope())
     "Database connection successful: {CanConnect}",
     canConnect);
 }
+
 
 
 app.UseHttpsRedirection();

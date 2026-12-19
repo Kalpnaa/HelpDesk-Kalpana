@@ -7,6 +7,7 @@ using HelpDesk.Api.Enums;
 using HelpDesk.Api.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Moq;
 using Xunit;
 
@@ -37,37 +38,76 @@ public class TicketsControllerTests
 
     // Creates a controller with simulated JWT claims
     private static TicketsController CreateController(
-        Mock<ITicketService> mockService,
-        string? userId,
-        string role)
+    Mock<ITicketService> mockService,
+    string? userId,
+    string role)
+{
+    var claims = new List<Claim>
     {
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.Role, role)
-        };
+        new Claim(ClaimTypes.Role, role)
+    };
 
-        if (userId != null)
-        {
-            claims.Add(
-                new Claim(ClaimTypes.NameIdentifier, userId)
-            );
-        }
-
-        var identity = new ClaimsIdentity(claims, "TestAuth");
-
-        var controller = new TicketsController(mockService.Object);
-
-        controller.ControllerContext = new ControllerContext
-        {
-            HttpContext = new DefaultHttpContext
-            {
-                User = new ClaimsPrincipal(identity)
-            }
-        };
-
-        return controller;
+    if (userId != null)
+    {
+        claims.Add(
+            new Claim(ClaimTypes.NameIdentifier, userId)
+        );
     }
 
+    var identity = new ClaimsIdentity(claims, "TestAuth");
+    var principal = new ClaimsPrincipal(identity);
+
+    var mockAuthorizationService =
+        new Mock<IAuthorizationService>();
+
+    mockAuthorizationService
+        .Setup(service => service.AuthorizeAsync(
+            It.IsAny<ClaimsPrincipal>(),
+            It.IsAny<object>(),
+            It.IsAny<string>()))
+        .Returns((
+            ClaimsPrincipal user,
+            object resource,
+            string policy) =>
+        {
+            var ticket = (TicketResponseDto)resource;
+
+            var currentRole = user.FindFirstValue(ClaimTypes.Role);
+            var currentUserId = user.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(currentUserId, out var id))
+                return Task.FromResult(AuthorizationResult.Failed());
+
+            var allowed =
+                currentRole == UserRoles.Manager ||
+                currentRole == UserRoles.Admin ||
+                (currentRole == UserRoles.Customer &&
+                 ticket.CreatedById == id) ||
+                (currentRole == UserRoles.Agent &&
+                 ticket.AssignedToId == id);
+
+            return Task.FromResult(
+                allowed
+                    ? AuthorizationResult.Success()
+                    : AuthorizationResult.Failed()
+            );
+        });
+
+    var controller = new TicketsController(
+        mockService.Object,
+        mockAuthorizationService.Object);
+
+    controller.ControllerContext = new ControllerContext
+    {
+        HttpContext = new DefaultHttpContext
+        {
+            User = principal
+        }
+    };
+
+    return controller;
+}
     // 1. POST: Create ticket successfully
     [Fact]
     public async Task CreateTicket_ReturnsCreatedAtAction_WhenTicketIsCreated()
