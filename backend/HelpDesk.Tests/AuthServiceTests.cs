@@ -282,4 +282,208 @@ public class AuthServiceTests
         Assert.Equal("new-secure-hash", savedUser.PasswordHash);
     }
 
+[Fact]
+public async Task LoginAsync_ShouldIncrementFailedAttempts_WhenPasswordIsIncorrect()
+{
+    using var context = TestDbContextFactory.Create();
+
+    var user = CreateTestUser();
+    context.Users.Add(user);
+    await context.SaveChangesAsync();
+
+    var hasher = new Mock<IPasswordHasher<User>>();
+
+    hasher.Setup(h => h.VerifyHashedPassword(
+            It.IsAny<User>(),
+            It.IsAny<string>(),
+            "WrongPassword"))
+        .Returns(PasswordVerificationResult.Failed);
+
+    var clock = new TestTimeProvider();
+
+    var service = new AuthService(
+        context, hasher.Object, CreateJwtService(), clock);
+
+    await service.LoginAsync(new LoginDto
+    {
+        Email = user.Email,
+        Password = "WrongPassword"
+    });
+
+    Assert.Equal(1, user.FailedLoginAttempts);
+    Assert.Null(user.LockoutEnd);
+}
+
+[Fact]
+public async Task LoginAsync_ShouldLockAccount_AfterFiveFailedAttempts()
+{
+    using var context = TestDbContextFactory.Create();
+
+    var user = CreateTestUser();
+    context.Users.Add(user);
+    await context.SaveChangesAsync();
+
+    var hasher = new Mock<IPasswordHasher<User>>();
+
+    hasher.Setup(h => h.VerifyHashedPassword(
+            It.IsAny<User>(),
+            It.IsAny<string>(),
+            "WrongPassword"))
+        .Returns(PasswordVerificationResult.Failed);
+
+    var clock = new TestTimeProvider();
+
+    var service = new AuthService(
+        context, hasher.Object, CreateJwtService(), clock);
+
+    for (int i = 0; i < 5; i++)
+    {
+        await service.LoginAsync(new LoginDto
+        {
+            Email = user.Email,
+            Password = "WrongPassword"
+        });
+    }
+
+    Assert.Equal(5, user.FailedLoginAttempts);
+    Assert.Equal(
+        clock.GetUtcNow().UtcDateTime.AddMinutes(15),
+        user.LockoutEnd);
+
+    // Even the correct password must be rejected during lockout.
+    var result = await service.LoginAsync(new LoginDto
+    {
+        Email = user.Email,
+        Password = "CorrectPassword123"
+    });
+
+    Assert.Null(result);
+
+    hasher.Verify(
+        h => h.VerifyHashedPassword(
+            It.IsAny<User>(),
+            It.IsAny<string>(),
+            It.IsAny<string>()),
+        Times.Exactly(5));
+}
+
+[Fact]
+public async Task LoginAsync_ShouldResetAttempts_WhenLockoutExpires()
+{
+    using var context = TestDbContextFactory.Create();
+
+    var user = CreateTestUser
+        ();
+    user.FailedLoginAttempts = 5;
+
+    var clock = new TestTimeProvider();
+    user.LockoutEnd = clock.GetUtcNow().UtcDateTime.AddMinutes(-1);
+
+    context.Users.Add(user);
+    await context.SaveChangesAsync();
+
+    var hasher = new Mock<IPasswordHasher<User>>();
+
+    hasher.Setup(h => h.VerifyHashedPassword(
+            It.IsAny<User>(),
+            It.IsAny<string>(),
+            "WrongPassword"))
+        .Returns(PasswordVerificationResult.Failed);
+
+    var service = new AuthService(
+        context, hasher.Object, CreateJwtService(), clock);
+
+    await service.LoginAsync(new LoginDto
+    {
+        Email = user.Email,
+        Password = "WrongPassword"
+    });
+
+    Assert.Equal(1, user.FailedLoginAttempts);
+    Assert.Null(user.LockoutEnd);
+}
+
+[Fact]
+public async Task LoginAsync_ShouldResetFailedAttempts_WhenLoginSucceeds()
+{
+    using var context = TestDbContextFactory.Create();
+
+    var user = CreateTestUser();
+    user.FailedLoginAttempts = 3;
+
+    context.Users.Add(user);
+    await context.SaveChangesAsync();
+
+    var hasher = new Mock<IPasswordHasher<User>>();
+
+    hasher.Setup(h => h.VerifyHashedPassword(
+            It.IsAny<User>(),
+            It.IsAny<string>(),
+            "CorrectPassword123"))
+        .Returns(PasswordVerificationResult.Success);
+
+    var clock = new TestTimeProvider();
+
+    var service = new AuthService(
+        context, hasher.Object, CreateJwtService(), clock);
+
+    var result = await service.LoginAsync(new LoginDto
+    {
+        Email = user.Email,
+        Password = "CorrectPassword123"
+    });
+
+    Assert.NotNull(result);
+    Assert.Equal(0, user.FailedLoginAttempts);
+    Assert.Null(user.LockoutEnd);
+}
+
+[Fact]
+public async Task LoginAsync_ShouldNotVerifyPassword_WhenAccountIsLocked()
+{
+    using var context = TestDbContextFactory.Create();
+
+    var user = CreateTestUser();
+    var clock = new TestTimeProvider();
+
+    user.FailedLoginAttempts = 5;
+    user.LockoutEnd = clock.GetUtcNow().UtcDateTime.AddMinutes(10);
+
+    context.Users.Add(user);
+    await context.SaveChangesAsync();
+
+    var hasher = new Mock<IPasswordHasher<User>>();
+
+    var service = new AuthService(
+        context, hasher.Object, CreateJwtService(), clock);
+
+    var result = await service.LoginAsync(new LoginDto
+    {
+        Email = user.Email,
+        Password = "CorrectPassword123"
+    });
+
+    Assert.Null(result);
+
+    hasher.Verify(
+        h => h.VerifyHashedPassword(
+            It.IsAny<User>(),
+            It.IsAny<string>(),
+            It.IsAny<string>()),
+        Times.Never);
+}
+
+// Controllable clock for deterministic lockout tests.
+private sealed class TestTimeProvider : TimeProvider
+{
+    private readonly DateTimeOffset _now =
+        new(2026, 12, 19, 6, 0, 0, TimeSpan.Zero);
+
+    public override DateTimeOffset GetUtcNow()
+    {
+        return _now;
+    }
+}
+
+
 }
