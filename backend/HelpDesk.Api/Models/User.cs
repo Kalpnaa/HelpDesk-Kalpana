@@ -13,4 +13,7 @@ public class User
     public string Role { get; set; } = "Customer";
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+      public int FailedLoginAttempts { get; set; } = 0;
+
+    public DateTime? LockoutEnd { get; set; }
 }

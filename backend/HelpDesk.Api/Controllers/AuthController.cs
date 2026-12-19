@@ -3,8 +3,9 @@ using HelpDesk.Api.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-
+using Microsoft.AspNetCore.RateLimiting;
 namespace HelpDesk.Api.Controllers;
+
 
 [ApiController]
 [Route("api/[controller]")]
@@ -33,7 +34,7 @@ public class AuthController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
-
+    [EnableRateLimiting("login")]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginDto loginDto)
     {
