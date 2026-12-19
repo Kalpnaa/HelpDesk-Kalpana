@@ -16,6 +16,8 @@ using HelpDesk.Api.Hubs;
 using HelpDesk.Api.Constants;
 using HelpDesk.Api.Authorization;
 using Microsoft.AspNetCore.Authorization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpLogging(options =>
@@ -27,88 +29,39 @@ builder.Services.AddHttpLogging(options =>
         Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.Duration;
 });
 
-var jwtKey = builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException("JWT Key is not configured.");
+var jwtKey = builder.Configuration["Jwt:Key"];
+
+if (string.IsNullOrWhiteSpace(jwtKey) ||
+    Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "JWT Key must contain at least 32 UTF-8 bytes.");
+}
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
 
-builder.Services.AddAuthentication(options =>
+if (string.IsNullOrWhiteSpace(jwtIssuer) ||
+    string.IsNullOrWhiteSpace(jwtAudience))
 {
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
+    throw new InvalidOperationException(
+        "JWT Issuer and Audience must be configured.");
+}
+
+if (!double.TryParse(
+        builder.Configuration["Jwt:ExpiryInMinutes"],
+        System.Globalization.NumberStyles.Float,
+        System.Globalization.CultureInfo.InvariantCulture,
+        out var jwtExpiry) ||
+    double.IsNaN(jwtExpiry) ||
+    double.IsInfinity(jwtExpiry) ||
+    jwtExpiry <= 0 ||
+    jwtExpiry > 1440)
 {
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
+    throw new InvalidOperationException(
+        "JWT ExpiryInMinutes must be greater than 0 and no more than 1440.");
+}
 
-        ValidIssuer = jwtIssuer,
-        ValidAudience = jwtAudience,
-
-        IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtKey)
-        ),
-
-        ClockSkew = TimeSpan.Zero
-    };
-
-    options.Events = new JwtBearerEvents
-    {
-        OnMessageReceived = context =>
-        {
-            var accessToken = context.Request.Query["access_token"];
-            var path = context.HttpContext.Request.Path;
-
-            if (!string.IsNullOrEmpty(accessToken) &&
-                path.StartsWithSegments("/hubs/ticket-chat"))
-            {
-                context.Token = accessToken;
-            }
-
-            return Task.CompletedTask;
-        }
-    };
-});
-
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy(
-        AuthorizationPolicies.CustomerOnly,
-        policy => policy.RequireRole(UserRoles.Customer));
-
-    options.AddPolicy(
-        AuthorizationPolicies.AgentOnly,
-        policy => policy.RequireRole(UserRoles.Agent));
-
-    options.AddPolicy(
-        AuthorizationPolicies.ManagerOrAdmin,
-        policy => policy.RequireRole(
-            UserRoles.Manager,
-            UserRoles.Admin));
-
-    options.AddPolicy(
-        AuthorizationPolicies.AgentOrManager,
-        policy => policy.RequireRole(
-            UserRoles.Agent,
-            UserRoles.Manager));
-
-    options.AddPolicy(
-        AuthorizationPolicies.AdminOnly,
-        policy => policy.RequireRole(UserRoles.Admin));
-
-    options.AddPolicy(
-        AuthorizationPolicies.TicketAccess,
-        policy =>
-        {
-            policy.RequireAuthenticatedUser();
-            policy.AddRequirements(new TicketAccessRequirement());
-        });
-});
 //services register section
 builder.Services.AddCors(options =>
 {
@@ -187,8 +140,28 @@ var logger = app.Services.GetRequiredService<ILogger<Program>>();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseHttpLogging();
 await DbSeeder.SeedInitialAdminAsync(app.Services);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
+app.UseRouting();
 
 app.UseCors("AllowAngular");
+
+app.UseRateLimiter();
 
 using (var scope = app.Services.CreateScope())
 {
