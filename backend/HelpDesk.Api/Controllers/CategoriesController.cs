@@ -46,7 +46,7 @@ public class CategoriesController : ControllerBase
     // POST: api/Categories
     // Only Admin can create categories
     [HttpPost]
-    [Authorize(Roles = UserRoles.Admin)]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     public async Task<IActionResult> CreateCategory(CreateCategoryDto dto)
     {
         var category = await _categoryService.CreateCategoryAsync(dto);
@@ -69,7 +69,7 @@ public class CategoriesController : ControllerBase
     // PUT: api/Categories/1
     // Only Admin can update categories
     [HttpPut("{id:int}")]
-    [Authorize(Roles = UserRoles.Admin)]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     public async Task<IActionResult> UpdateCategory(
         int id,
         UpdateCategoryDto dto)
@@ -99,7 +99,7 @@ public class CategoriesController : ControllerBase
     // DELETE: api/Categories/1
     // Only Admin can deactivate categories
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = UserRoles.Admin)]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     public async Task<IActionResult> DeactivateCategory(int id)
     {
         var result = await _categoryService.DeactivateCategoryAsync(id);

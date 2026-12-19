@@ -13,7 +13,9 @@ using HelpDesk.Api.Middleware;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 using HelpDesk.Api.Hubs;
-
+using HelpDesk.Api.Constants;
+using HelpDesk.Api.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpLogging(options =>
@@ -73,7 +75,40 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(
+        AuthorizationPolicies.CustomerOnly,
+        policy => policy.RequireRole(UserRoles.Customer));
 
+    options.AddPolicy(
+        AuthorizationPolicies.AgentOnly,
+        policy => policy.RequireRole(UserRoles.Agent));
+
+    options.AddPolicy(
+        AuthorizationPolicies.ManagerOrAdmin,
+        policy => policy.RequireRole(
+            UserRoles.Manager,
+            UserRoles.Admin));
+
+    options.AddPolicy(
+        AuthorizationPolicies.AgentOrManager,
+        policy => policy.RequireRole(
+            UserRoles.Agent,
+            UserRoles.Manager));
+
+    options.AddPolicy(
+        AuthorizationPolicies.AdminOnly,
+        policy => policy.RequireRole(UserRoles.Admin));
+
+    options.AddPolicy(
+        AuthorizationPolicies.TicketAccess,
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.AddRequirements(new TicketAccessRequirement());
+        });
+});
 //services register section
 builder.Services.AddCors(options =>
 {
@@ -112,7 +147,9 @@ builder.Services.AddHttpClient<IOllamaService, OllamaService>(client =>
 });
 
 builder.Services.AddScoped<IKnowledgeArticleService, KnowledgeArticleService>();
-
+builder.Services.AddScoped<
+    IAuthorizationHandler,
+    TicketAccessHandler>();
 builder.Services.AddSignalR();
 builder.Services.AddMemoryCache();
 
@@ -164,6 +201,7 @@ using (var scope = app.Services.CreateScope())
     "Database connection successful: {CanConnect}",
     canConnect);
 }
+
 
 
 app.UseHttpsRedirection();

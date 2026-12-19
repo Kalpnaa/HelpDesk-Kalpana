@@ -19,7 +19,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = UserRoles.Admin)]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     public async Task<IActionResult> CreateUser(CreateUserDto dto)
     {
         var user = await _userService.CreateUserAsync(dto);
@@ -36,7 +36,7 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("agents")]
-    [Authorize(Roles = "Manager,Admin")]
+    [Authorize(Policy = AuthorizationPolicies.ManagerOrAdmin)]
     public async Task<IActionResult> GetAgents()
     {
         var agents = await _userService.GetAgentsAsync();
@@ -45,7 +45,7 @@ public class UserController : ControllerBase
     }
 
     [HttpGet]
-[Authorize(Roles = UserRoles.Admin)]
+[Authorize(Policy = AuthorizationPolicies.AdminOnly)]
 public async Task<IActionResult> GetAllUsers()
 {
     var users = await _userService.GetAllUsersAsync();

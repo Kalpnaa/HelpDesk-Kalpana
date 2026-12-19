@@ -30,7 +30,7 @@ public class KnowledgeArticlesController : ControllerBase
 
     // POST: api/KnowledgeArticles/generate/5
     [HttpPost("generate/{ticketId:int}")]
-    [Authorize(Roles = UserRoles.Agent + "," + UserRoles.Manager)]
+    [Authorize(Policy = AuthorizationPolicies.AgentOrManager)]
     public async Task<IActionResult> Generate(
         int ticketId,
         CancellationToken cancellationToken)
@@ -117,7 +117,7 @@ public class KnowledgeArticlesController : ControllerBase
 
     // PUT: api/KnowledgeArticles/5
     [HttpPut("{id:int}")]
-    [Authorize(Roles = UserRoles.Manager + "," + UserRoles.Admin)]
+    [Authorize(Policy = AuthorizationPolicies.ManagerOrAdmin)]
     public async Task<IActionResult> Update(
         int id,
         UpdateKnowledgeArticleDto dto)
@@ -147,7 +147,7 @@ public class KnowledgeArticlesController : ControllerBase
 
     // PUT: api/KnowledgeArticles/5/review
     [HttpPut("{id:int}/review")]
-    [Authorize(Roles = UserRoles.Manager + "," + UserRoles.Admin)]
+    [Authorize(Policy = AuthorizationPolicies.ManagerOrAdmin)]
     public async Task<IActionResult> Review(
         int id,
         ReviewKnowledgeArticleDto dto)
