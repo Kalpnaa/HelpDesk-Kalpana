@@ -95,24 +95,21 @@ export const routes: Routes = [
   },
   {
     path: 'admin/users',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['Admin'] },
+    canActivate: [authGuard, roleGuard(['Admin'])],
     loadComponent: () =>
       import('./pages/admin/admin-users/admin-users.component')
         .then(m => m.AdminUsersComponent)
   },
   {
     path: 'admin/create-user',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['Admin'] },
+    canActivate: [authGuard, roleGuard(['Admin'])],
     loadComponent: () =>
       import('./pages/admin/create-user/create-user.component')
         .then(m => m.CreateUserComponent)
   },
   {
     path: 'admin/categories',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['Admin'] },
+    canActivate: [authGuard, roleGuard(['Admin'])],
     loadComponent: () =>
       import('./pages/admin/create-categories/create-categories.component')
         .then(m => m.CreateCategoriesComponent)
@@ -149,3 +146,4 @@ export const routes: Routes = [
     redirectTo: ''
   }
 ];
+
