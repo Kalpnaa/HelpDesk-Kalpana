@@ -49,13 +49,17 @@
           Fill in your details to create your account.
         </p>
 
-        <div class="error-message" *ngIf="errorMessage">
-          {{ errorMessage }}
-        </div>
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
 
-        <div class="success-message" *ngIf="successMessage">
-          {{ successMessage }}
-        </div>
+        @if (successMessage) {
+          <div class="success-message">
+            {{ successMessage }}
+          </div>
+        }
 
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
@@ -66,88 +70,102 @@
               formControlName="fullName"
               placeholder="Enter your full name"
               autocomplete="name"
-            />
-
-            <small *ngIf="registerForm.get('fullName')?.touched &&
-              registerForm.get('fullName')?.hasError('required')">
-              Full name is required.
-            </small>
-            <small *ngIf="registerForm.get('fullName')?.touched &&
-              registerForm.get('fullName')?.hasError('minlength')">
-              Name must contain at least 2 characters.
-            </small>
-          </div>
-
-          <div class="form-group">
-            <label for="email">Email address</label>
-            <input
-              id="email"
-              type="email"
-              formControlName="email"
-              placeholder="you@example.com"
-              autocomplete="email"
-            />
-
-            <small *ngIf="registerForm.get('email')?.touched &&
-              registerForm.get('email')?.hasError('required')">
-              Email is required.
-            </small>
-            <small *ngIf="registerForm.get('email')?.touched &&
-              registerForm.get('email')?.hasError('email')">
-              Enter a valid email address.
-            </small>
-          </div>
-
-          <div class="form-group">
-            <label for="password">Password</label>
-
-            <div class="password-wrapper">
-              <input
-                id="password"
-                [type]="showPassword ? 'text' : 'password'"
-                formControlName="password"
-                placeholder="Create a password"
-                autocomplete="new-password"
               />
-              <button
-                type="button"
-                class="password-toggle"
-                (click)="showPassword = !showPassword"
-              >
-                {{ showPassword ? 'Hide' : 'Show' }}
-              </button>
+
+              @if (registerForm.get('fullName')?.touched &&
+                registerForm.get('fullName')?.hasError('required')) {
+                <small>
+                  Full name is required.
+                </small>
+              }
+              @if (registerForm.get('fullName')?.touched &&
+                registerForm.get('fullName')?.hasError('minlength')) {
+                <small>
+                  Name must contain at least 2 characters.
+                </small>
+              }
             </div>
 
-            <small *ngIf="registerForm.get('password')?.touched &&
-              registerForm.get('password')?.hasError('required')">
-              Password is required.
-            </small>
-            <small *ngIf="registerForm.get('password')?.touched &&
-              registerForm.get('password')?.hasError('minlength')">
-              Password must contain at least 8 characters.
-            </small>
-            <span class="input-hint">Use at least 8 characters.</span>
-          </div>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                />
 
-          <button
-            type="submit"
-            class="submit-button"
-            [disabled]="isLoading"
-          >
-            {{ isLoading ? 'Creating account...' : 'Create Account' }}
-            <span *ngIf="!isLoading">→</span>
-          </button>
-        </form>
+                @if (registerForm.get('email')?.touched &&
+                  registerForm.get('email')?.hasError('required')) {
+                  <small>
+                    Email is required.
+                  </small>
+                }
+                @if (registerForm.get('email')?.touched &&
+                  registerForm.get('email')?.hasError('email')) {
+                  <small>
+                    Enter a valid email address.
+                  </small>
+                }
+              </div>
 
-        <p class="switch-auth">
-          Already have an account?
-          <a routerLink="/login">Sign in</a>
-        </p>
+              <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+                  <input
+                    id="password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    formControlName="password"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      class="password-toggle"
+                      (click)="showPassword = !showPassword"
+                      >
+                      {{ showPassword ? 'Hide' : 'Show' }}
+                    </button>
+                  </div>
+
+                  @if (registerForm.get('password')?.touched &&
+                    registerForm.get('password')?.hasError('required')) {
+                    <small>
+                      Password is required.
+                    </small>
+                  }
+                  @if (registerForm.get('password')?.touched &&
+                    registerForm.get('password')?.hasError('minlength')) {
+                    <small>
+                      Password must contain at least 8 characters.
+                    </small>
+                  }
+                  <span class="input-hint">Use at least 8 characters.</span>
+                </div>
+
+                <button
+                  type="submit"
+                  class="submit-button"
+                  [disabled]="isLoading"
+                  >
+                  {{ isLoading ? 'Creating account...' : 'Create Account' }}
+                  @if (!isLoading) {
+                    <span>→</span>
+                  }
+                </button>
+              </form>
+
+              <p class="switch-auth">
+                Already have an account?
+                <a routerLink="/login">Sign in</a>
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <footer class="auth-footer">
+          © 2026 HelpDesk. All rights reserved.
+        </footer>
       </div>
-    </section>
-  </main>
-
-  <footer class="auth-footer">
-    © 2026 HelpDesk. All rights reserved.
-  </footer>
-</div>

@@ -23,7 +23,7 @@
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
         class="nav-link"
-      >
+        >
         <span class="nav-icon">&#8962;</span>
         Dashboard
       </a>
@@ -32,7 +32,7 @@
         routerLink="/customer/create-ticket"
         routerLinkActive="active"
         class="nav-link"
-      >
+        >
         <span class="nav-icon">+</span>
         Create Ticket
       </a>
@@ -41,7 +41,7 @@
         routerLink="/customer/my-tickets"
         routerLinkActive="active"
         class="nav-link"
-      >
+        >
         <span class="nav-icon">&#9776;</span>
         My Tickets
       </a>
@@ -229,86 +229,81 @@
         </div>
 
 
-        <div *ngIf="loading" class="message-card">
-          Loading your tickets...
-        </div>
+        @if (loading) {
+          <div class="message-card">
+            Loading your tickets...
+          </div>
+        }
 
-        <div *ngIf="!loading && errorMessage" class="message-card error">
-          {{ errorMessage }}
+        @if (!loading && errorMessage) {
+          <div class="message-card error">
+            {{ errorMessage }}
+            <button (click)="loadMyTickets()">Try Again</button>
+          </div>
+        }
 
-          <button (click)="loadMyTickets()">Try Again</button>
-        </div>
-
-        <div
-          *ngIf="!loading && !errorMessage && recentTickets.length === 0"
-          class="empty-state"
-        >
-          <div class="empty-icon">+</div>
-          <h3>No tickets yet</h3>
-          <p>You haven't raised any support requests.</p>
-
-          <a routerLink="/customer/create-ticket" class="primary-button">
-            Create Your First Ticket
-          </a>
-        </div>
+        @if (!loading && !errorMessage && recentTickets.length === 0) {
+          <div
+            class="empty-state"
+            >
+            <div class="empty-icon">+</div>
+            <h3>No tickets yet</h3>
+            <p>You haven't raised any support requests.</p>
+            <a routerLink="/customer/create-ticket" class="primary-button">
+              Create Your First Ticket
+            </a>
+          </div>
+        }
 
 
-        <div
-          class="table-container"
-          *ngIf="!loading && !errorMessage && recentTickets.length > 0"
-        >
-
-          <table>
-            <thead>
-              <tr>
-                <th>Ticket Number</th>
-                <th>Title</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Created Date</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              @for (ticket of recentTickets; track ticket.id) {
+        @if (!loading && !errorMessage && recentTickets.length > 0) {
+          <div
+            class="table-container"
+            >
+            <table>
+              <thead>
                 <tr>
-
-                  <td class="ticket-number">
-                    {{ ticket.ticketNumber }}
-                  </td>
-
-                  <td class="ticket-title">
-                    {{ ticket.title }}
-                  </td>
-
-                  <td>
-                    <span
-                      class="priority-badge"
-                      [ngClass]="ticket.priority.toLowerCase()"
-                    >
-                      {{ ticket.priority }}
-                    </span>
-                  </td>
-
-                  <td>
-                    <span
-                      class="status-badge"
-                      [ngClass]="ticket.status.toLowerCase()"
-                    >
-                      {{ ticket.status }}
-                    </span>
-                  </td>
-
-                  <td>
-                    {{ ticket.createdAt | date:'dd MMM yyyy' }}
-                  </td>
-
+                  <th>Ticket Number</th>
+                  <th>Title</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Created Date</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-
-        </div>
+              </thead>
+              <tbody>
+                @for (ticket of recentTickets; track ticket.id) {
+                  <tr>
+                    <td class="ticket-number">
+                      {{ ticket.ticketNumber }}
+                    </td>
+                    <td class="ticket-title">
+                      {{ ticket.title }}
+                    </td>
+                    <td>
+                      <span
+                        class="priority-badge"
+                        [ngClass]="ticket.priority.toLowerCase()"
+                        >
+                        {{ ticket.priority }}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        class="status-badge"
+                        [ngClass]="ticket.status.toLowerCase()"
+                        >
+                        {{ ticket.status }}
+                      </span>
+                    </td>
+                    <td>
+                      {{ ticket.createdAt | date:'dd MMM yyyy' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
 
       </section>
 

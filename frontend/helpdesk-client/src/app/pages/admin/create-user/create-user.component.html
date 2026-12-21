@@ -65,14 +65,18 @@
           Create an account for a Manager or support Agent.
         </p>
 
-        <div *ngIf="successMessage" class="success-message">
-          {{ successMessage }}
-          <a routerLink="/admin/users">View all users</a>
-        </div>
+        @if (successMessage) {
+          <div class="success-message">
+            {{ successMessage }}
+            <a routerLink="/admin/users">View all users</a>
+          </div>
+        }
 
-        <div *ngIf="errorMessage" class="error-message">
-          {{ errorMessage }}
-        </div>
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
 
         <form [formGroup]="userForm" (ngSubmit)="createUser()">
 
@@ -84,88 +88,91 @@
               type="text"
               formControlName="fullName"
               placeholder="Enter full name"
-            />
-
-            <small
-              class="validation-error"
-              *ngIf="userForm.get('fullName')?.touched && userForm.get('fullName')?.invalid"
-            >
-              Name is required and must contain at least 3 characters.
-            </small>
-          </div>
-
-          <div class="form-group">
-            <label for="email">Email Address</label>
-
-            <input
-              id="email"
-              type="email"
-              formControlName="email"
-              placeholder="Enter email address"
-            />
-
-            <small
-              class="validation-error"
-              *ngIf="userForm.get('email')?.touched && userForm.get('email')?.invalid"
-            >
-              Enter a valid email address.
-            </small>
-          </div>
-
-          <div class="form-group">
-            <label for="password">Password</label>
-
-            <div class="password-wrapper">
-              <input
-                id="password"
-                [type]="showPassword ? 'text' : 'password'"
-                formControlName="password"
-                placeholder="Enter password"
               />
 
-              <button
-                type="button"
-                class="password-toggle"
-                (click)="showPassword = !showPassword"
-              >
-                {{ showPassword ? 'Hide' : 'Show' }}
-              </button>
+              @if (userForm.get('fullName')?.touched && userForm.get('fullName')?.invalid) {
+                <small
+                  class="validation-error"
+                  >
+                  Name is required and must contain at least 3 characters.
+                </small>
+              }
             </div>
 
-            <small
-              class="validation-error"
-              *ngIf="userForm.get('password')?.touched && userForm.get('password')?.invalid"
-            >
-              Password must contain at least 8 characters.
-            </small>
-          </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
 
-          <div class="form-group">
-            <label for="role">Select Role</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="Enter email address"
+                />
 
-            <select id="role" formControlName="role">
-              <option value="Agent">Agent</option>
-              <option value="Manager">Manager</option>
-            </select>
-          </div>
+                @if (userForm.get('email')?.touched && userForm.get('email')?.invalid) {
+                  <small
+                    class="validation-error"
+                    >
+                    Enter a valid email address.
+                  </small>
+                }
+              </div>
 
-          <div class="info-box">
-            <strong>Note:</strong>
-            Customers can register through the public registration page.
-            This form is only for creating Managers and Agents.
-          </div>
+              <div class="form-group">
+                <label for="password">Password</label>
 
-          <button
-            type="submit"
-            class="submit-btn"
-            [disabled]="isLoading"
-          >
-            {{ isLoading ? 'Creating User...' : 'Create User' }}
-          </button>
+                <div class="password-wrapper">
+                  <input
+                    id="password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    formControlName="password"
+                    placeholder="Enter password"
+                    />
 
-        </form>
+                    <button
+                      type="button"
+                      class="password-toggle"
+                      (click)="showPassword = !showPassword"
+                      >
+                      {{ showPassword ? 'Hide' : 'Show' }}
+                    </button>
+                  </div>
+
+                  @if (userForm.get('password')?.touched && userForm.get('password')?.invalid) {
+                    <small
+                      class="validation-error"
+                      >
+                      Password must contain at least 8 characters.
+                    </small>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <label for="role">Select Role</label>
+
+                  <select id="role" formControlName="role">
+                    <option value="Agent">Agent</option>
+                    <option value="Manager">Manager</option>
+                  </select>
+                </div>
+
+                <div class="info-box">
+                  <strong>Note:</strong>
+                  Customers can register through the public registration page.
+                  This form is only for creating Managers and Agents.
+                </div>
+
+                <button
+                  type="submit"
+                  class="submit-btn"
+                  [disabled]="isLoading"
+                  >
+                  {{ isLoading ? 'Creating User...' : 'Create User' }}
+                </button>
+
+              </form>
+            </div>
+
+          </section>
+        </main>
       </div>
-
-    </section>
-  </main>
-</div>

@@ -14,7 +14,7 @@
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
         class="sidebar-link"
-      >
+        >
         <span class="nav-icon">▦</span>
         Dashboard
       </a>
@@ -34,7 +34,7 @@
         routerLink="/admin/tickets"
         routerLinkActive="active"
         class="sidebar-link"
-      >
+        >
         <span class="nav-icon">▤</span>
         All Tickets
       </a>
@@ -92,23 +92,26 @@
       </div>
 
       <!-- Loading -->
-      <div class="message-card" *ngIf="loading">
-        Loading dashboard information...
-      </div>
+      @if (loading) {
+        <div class="message-card">
+          Loading dashboard information...
+        </div>
+      }
 
       <!-- Error -->
-      <div class="error-message" *ngIf="errorMessage">
-        {{ errorMessage }}
-        <button (click)="loadDashboard()">Try again</button>
-      </div>
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+          <button (click)="loadDashboard()">Try again</button>
+        </div>
+      }
 
-      <ng-container *ngIf="!loading && !errorMessage">
+      @if (!loading && !errorMessage) {
         <!-- Ticket Overview -->
         <div class="section-heading">
           <h2>Ticket Overview</h2>
           <span>Organization-wide statistics</span>
         </div>
-
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-icon purple">▤</div>
@@ -116,21 +119,18 @@
             <h2>{{ totalTickets }}</h2>
             <span>All support requests</span>
           </div>
-
           <div class="stat-card">
             <div class="stat-icon orange">◷</div>
             <p>Unassigned Tickets</p>
             <h2>{{ unassignedTickets }}</h2>
             <span>Waiting for assignment</span>
           </div>
-
           <div class="stat-card">
             <div class="stat-icon blue">✓</div>
             <p>Assigned Tickets</p>
             <h2>{{ assignedTickets }}</h2>
             <span>Assigned to agents</span>
           </div>
-
           <div class="stat-card">
             <div class="stat-icon green">◉</div>
             <p>Active Tickets</p>
@@ -138,47 +138,42 @@
             <span>New, Open or Pending</span>
           </div>
         </div>
-
         <!-- Organization Overview -->
         <div class="section-heading team-heading">
           <h2>Organization Overview</h2>
         </div>
-
         <div class="secondary-stats">
           <div class="secondary-card">
             <div class="secondary-icon">♙</div>
-
             <div>
               <p>Support Agents</p>
               <h2>{{ totalAgents }}</h2>
-              <span *ngIf="agentsError">{{ agentsError }}</span>
-              <span *ngIf="!agentsError">Registered agent accounts</span>
+              @if (agentsError) {
+                <span>{{ agentsError }}</span>
+              }
+              @if (!agentsError) {
+                <span>Registered agent accounts</span>
+              }
             </div>
           </div>
-
           <div class="secondary-card">
             <div class="secondary-icon">♧</div>
-
             <div>
               <p>Customers with Tickets</p>
               <h2>{{ totalCustomers }}</h2>
               <span>Unique customers who raised tickets</span>
             </div>
           </div>
-
           <div class="secondary-card">
             <div class="secondary-icon">✓</div>
-
             <div>
               <p>Resolved Tickets</p>
               <h2>{{ resolvedTickets }}</h2>
               <span>Resolved or Closed</span>
             </div>
           </div>
-
           <div class="secondary-card">
             <div class="secondary-icon critical-icon">!</div>
-
             <div>
               <p>Critical Priority</p>
               <h2>{{ criticalTickets }}</h2>
@@ -186,86 +181,82 @@
             </div>
           </div>
         </div>
-
         <!-- Recent Tickets -->
         <div class="section-heading recent-heading">
           <div>
             <h2>Recent Tickets</h2>
             <p>Latest support requests across the organization.</p>
           </div>
-
           <a routerLink="/admin/tickets" class="view-all">
             View All Tickets →
           </a>
         </div>
-
         <div class="table-card">
-          <div class="table-wrapper" *ngIf="recentTickets.length > 0">
-            <table>
-              <thead>
-                <tr>
-                  <th>Ticket</th>
-                  <th>Title</th>
-                  <th>Customer</th>
-                  <th>Assigned Agent</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                @for (ticket of recentTickets; track ticket.id) {
-<tr>
-                  <td class="ticket-number">
-                    {{ ticket.ticketNumber }}
-                  </td>
-
-                  <td class="ticket-title">
-                    {{ ticket.title }}
-                  </td>
-
-                  <td>{{ ticket.createdByName }}</td>
-
-                  <td>
-                    <span *ngIf="ticket.assignedToName">
-                      {{ ticket.assignedToName }}
-                    </span>
-
-                    <span *ngIf="!ticket.assignedToName" class="unassigned">
-                      Unassigned
-                    </span>
-                  </td>
-
-                  <td>
-                    <span
-                      class="priority-badge"
-                      [ngClass]="ticket.priority.toLowerCase()"
-                    >
-                      {{ ticket.priority }}
-                    </span>
-                  </td>
-
-                  <td>
-                    <span
-                      class="status-badge"
-                      [ngClass]="ticket.status.toLowerCase()"
-                    >
-                      {{ ticket.status }}
-                    </span>
-                  </td>
-                </tr>
-              }
-              </tbody>
-            </table>
-          </div>
-
-          <div class="empty-state" *ngIf="recentTickets.length === 0">
-            <div class="empty-icon">▤</div>
-            <h3>No tickets yet</h3>
-            <p>Customer support requests will appear here.</p>
-          </div>
+          @if (recentTickets.length > 0) {
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Title</th>
+                    <th>Customer</th>
+                    <th>Assigned Agent</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ticket of recentTickets; track ticket.id) {
+                    <tr>
+                      <td class="ticket-number">
+                        {{ ticket.ticketNumber }}
+                      </td>
+                      <td class="ticket-title">
+                        {{ ticket.title }}
+                      </td>
+                      <td>{{ ticket.createdByName }}</td>
+                      <td>
+                        @if (ticket.assignedToName) {
+                          <span>
+                            {{ ticket.assignedToName }}
+                          </span>
+                        }
+                        @if (!ticket.assignedToName) {
+                          <span class="unassigned">
+                            Unassigned
+                          </span>
+                        }
+                      </td>
+                      <td>
+                        <span
+                          class="priority-badge"
+                          [ngClass]="ticket.priority.toLowerCase()"
+                          >
+                          {{ ticket.priority }}
+                        </span>
+                      </td>
+                      <td>
+                        <span
+                          class="status-badge"
+                          [ngClass]="ticket.status.toLowerCase()"
+                          >
+                          {{ ticket.status }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @if (recentTickets.length === 0) {
+            <div class="empty-state">
+              <div class="empty-icon">▤</div>
+              <h3>No tickets yet</h3>
+              <p>Customer support requests will appear here.</p>
+            </div>
+          }
         </div>
-
         <!-- Quick Action -->
         <div class="quick-action">
           <div>
@@ -274,10 +265,9 @@
               Review all tickets, assign agents and monitor support progress.
             </p>
           </div>
-
           <a routerLink="/admin/tickets"> Manage Tickets → </a>
         </div>
-      </ng-container>
+      }
     </section>
   </main>
 </div>

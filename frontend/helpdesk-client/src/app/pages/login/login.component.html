@@ -46,9 +46,11 @@
           Enter your details to continue to HelpDesk.
         </p>
 
-        <div class="error-message" *ngIf="errorMessage">
-          {{ errorMessage }}
-        </div>
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
 
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
@@ -59,63 +61,71 @@
               formControlName="email"
               placeholder="you@example.com"
               autocomplete="email"
-            />
-
-            <small *ngIf="loginForm.get('email')?.touched &&
-              loginForm.get('email')?.hasError('required')">
-              Email is required.
-            </small>
-            <small *ngIf="loginForm.get('email')?.touched &&
-              loginForm.get('email')?.hasError('email')">
-              Enter a valid email address.
-            </small>
-          </div>
-
-          <div class="form-group">
-            <label for="password">Password</label>
-
-            <div class="password-wrapper">
-              <input
-                id="password"
-                [type]="showPassword ? 'text' : 'password'"
-                formControlName="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
               />
-              <button
-                type="button"
-                class="password-toggle"
-                (click)="showPassword = !showPassword"
-              >
-                {{ showPassword ? 'Hide' : 'Show' }}
-              </button>
+
+              @if (loginForm.get('email')?.touched &&
+                loginForm.get('email')?.hasError('required')) {
+                <small>
+                  Email is required.
+                </small>
+              }
+              @if (loginForm.get('email')?.touched &&
+                loginForm.get('email')?.hasError('email')) {
+                <small>
+                  Enter a valid email address.
+                </small>
+              }
             </div>
 
-            <small *ngIf="loginForm.get('password')?.touched &&
-              loginForm.get('password')?.hasError('required')">
-              Password is required.
-            </small>
+            <div class="form-group">
+              <label for="password">Password</label>
+
+              <div class="password-wrapper">
+                <input
+                  id="password"
+                  [type]="showPassword ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    (click)="showPassword = !showPassword"
+                    >
+                    {{ showPassword ? 'Hide' : 'Show' }}
+                  </button>
+                </div>
+
+                @if (loginForm.get('password')?.touched &&
+                  loginForm.get('password')?.hasError('required')) {
+                  <small>
+                    Password is required.
+                  </small>
+                }
+              </div>
+
+              <button
+                type="submit"
+                class="submit-button"
+                [disabled]="isLoading"
+                >
+                {{ isLoading ? 'Signing in...' : 'Sign In' }}
+                @if (!isLoading) {
+                  <span>→</span>
+                }
+              </button>
+            </form>
+
+            <p class="switch-auth">
+              Don't have an account?
+              <a routerLink="/register">Create an account</a>
+            </p>
           </div>
+        </section>
+      </main>
 
-          <button
-            type="submit"
-            class="submit-button"
-            [disabled]="isLoading"
-          >
-            {{ isLoading ? 'Signing in...' : 'Sign In' }}
-            <span *ngIf="!isLoading">→</span>
-          </button>
-        </form>
-
-        <p class="switch-auth">
-          Don't have an account?
-          <a routerLink="/register">Create an account</a>
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="auth-footer">
-    © 2026 HelpDesk. All rights reserved.
-  </footer>
-</div>
+      <footer class="auth-footer">
+        © 2026 HelpDesk. All rights reserved.
+      </footer>
+    </div>

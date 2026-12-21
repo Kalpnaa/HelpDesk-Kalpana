@@ -12,13 +12,17 @@
     </div>
   </header>
 
-  <div class="alert success" *ngIf="successMessage">
-    {{ successMessage }}
-  </div>
+  @if (successMessage) {
+    <div class="alert success">
+      {{ successMessage }}
+    </div>
+  }
 
-  <div class="alert error" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </div>
+  @if (errorMessage) {
+    <div class="alert error">
+      {{ errorMessage }}
+    </div>
+  }
 
   <section class="section-card">
     <div class="section-heading">
@@ -29,80 +33,78 @@
       <span class="count">{{ resolvedTickets.length }} tickets</span>
     </div>
 
-    <div *ngIf="loadingTickets" class="empty-message">
-      Loading resolved tickets...
-    </div>
-
-    <div
-      *ngIf="!loadingTickets && resolvedTickets.length === 0"
-      class="empty-message"
-    >
-      No resolved assigned tickets are available for article generation.
-    </div>
-
-    <div class="ticket-list" *ngIf="!loadingTickets">
-      @for (ticket of resolvedTickets; track ticket.id) {
-        <div class="ticket-item">
-
-          <div class="ticket-info">
-            <span class="ticket-number">{{ ticket.ticketNumber }}</span>
-            <h3>{{ ticket.title }}</h3>
-            <p>{{ ticket.categoryName }} · {{ ticket.priority }} Priority</p>
-          </div>
-
-          <button
-            class="primary-button"
-            (click)="generateArticle(ticket)"
-            [disabled]="generatingTicketId !== null"
-          >
-            {{
-              isGenerating(ticket.id)
-                ? 'Generating with Ollama...'
-                : 'Generate Article'
-            }}
-          </button>
-
-        </div>
-      }
-    </div>
-  </section>
-
-  <section class="section-card generated-card" *ngIf="generatedArticle">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">GENERATED ARTICLE</p>
-        <h2>{{ generatedArticle.title }}</h2>
+    @if (loadingTickets) {
+      <div class="empty-message">
+        Loading resolved tickets...
       </div>
-      <span class="status draft">{{ generatedArticle.status }}</span>
-    </div>
+    }
 
-    <div class="article-content">
-      <h3>Problem</h3>
-      <p>{{ generatedArticle.problem }}</p>
+    @if (!loadingTickets && resolvedTickets.length === 0) {
+      <div
+        class="empty-message"
+        >
+        No resolved assigned tickets are available for article generation.
+      </div>
+    }
 
-      <h3>Root Cause</h3>
-      <p>{{ generatedArticle.rootCause }}</p>
-
-      <h3>Solution</h3>
-      <p>{{ generatedArticle.solution }}</p>
-
-      <h3>Steps to Resolve</h3>
-      <ol>
-        @for (step of generatedArticle.steps; track $index) {
-          <li>{{ step }}</li>
+    @if (!loadingTickets) {
+      <div class="ticket-list">
+        @for (ticket of resolvedTickets; track ticket.id) {
+          <div class="ticket-item">
+            <div class="ticket-info">
+              <span class="ticket-number">{{ ticket.ticketNumber }}</span>
+              <h3>{{ ticket.title }}</h3>
+              <p>{{ ticket.categoryName }} · {{ ticket.priority }} Priority</p>
+            </div>
+            <button
+              class="primary-button"
+              (click)="generateArticle(ticket)"
+              [disabled]="generatingTicketId !== null"
+              >
+              {{
+              isGenerating(ticket.id)
+              ? 'Generating with Ollama...'
+              : 'Generate Article'
+              }}
+            </button>
+          </div>
         }
-      </ol>
-
-      <p class="category-line">
-        Category: {{ generatedArticle.category }}
-      </p>
-    </div>
-
-    <p class="draft-note">
-      This article is saved as a draft and is not visible in the public
-      Knowledge Base until approved by a manager.
-    </p>
+      </div>
+    }
   </section>
+
+  @if (generatedArticle) {
+    <section class="section-card generated-card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">GENERATED ARTICLE</p>
+          <h2>{{ generatedArticle.title }}</h2>
+        </div>
+        <span class="status draft">{{ generatedArticle.status }}</span>
+      </div>
+      <div class="article-content">
+        <h3>Problem</h3>
+        <p>{{ generatedArticle.problem }}</p>
+        <h3>Root Cause</h3>
+        <p>{{ generatedArticle.rootCause }}</p>
+        <h3>Solution</h3>
+        <p>{{ generatedArticle.solution }}</p>
+        <h3>Steps to Resolve</h3>
+        <ol>
+          @for (step of generatedArticle.steps; track $index) {
+            <li>{{ step }}</li>
+          }
+        </ol>
+        <p class="category-line">
+          Category: {{ generatedArticle.category }}
+        </p>
+      </div>
+      <p class="draft-note">
+        This article is saved as a draft and is not visible in the public
+        Knowledge Base until approved by a manager.
+      </p>
+    </section>
+  }
 
   <section class="section-card">
     <div class="section-heading">
@@ -112,30 +114,35 @@
       </div>
     </div>
 
-    <div *ngIf="loadingDrafts" class="empty-message">
-      Loading drafts...
-    </div>
+    @if (loadingDrafts) {
+      <div class="empty-message">
+        Loading drafts...
+      </div>
+    }
 
-    <div
-      *ngIf="!loadingDrafts && drafts.length === 0"
-      class="empty-message"
-    >
-      You haven't generated any articles yet.
-    </div>
+    @if (!loadingDrafts && drafts.length === 0) {
+      <div
+        class="empty-message"
+        >
+        You haven't generated any articles yet.
+      </div>
+    }
 
-    <div class="draft-list" *ngIf="!loadingDrafts">
-      @for (article of drafts; track article.id) {
-        <div class="draft-item">
-          <div>
-            <h3>{{ article.title }}</h3>
-            <p>{{ article.ticketNumber }} · {{ article.category }}</p>
+    @if (!loadingDrafts) {
+      <div class="draft-list">
+        @for (article of drafts; track article.id) {
+          <div class="draft-item">
+            <div>
+              <h3>{{ article.title }}</h3>
+              <p>{{ article.ticketNumber }} · {{ article.category }}</p>
+            </div>
+            <span class="status" [ngClass]="article.status.toLowerCase()">
+              {{ article.status }}
+            </span>
           </div>
-          <span class="status" [ngClass]="article.status.toLowerCase()">
-            {{ article.status }}
-          </span>
-        </div>
-      }
-    </div>
+        }
+      </div>
+    }
   </section>
 
 </div>
