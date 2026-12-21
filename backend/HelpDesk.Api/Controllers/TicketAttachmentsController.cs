@@ -73,6 +73,7 @@ public class TicketAttachmentsController : ControllerBase
                       UserRoles.Manager + "," +
                       UserRoles.Admin)]
     [RequestSizeLimit(55 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 55 * 1024 * 1024)]
     public async Task<IActionResult> UploadAttachments(
         int ticketId,
         [FromForm] List<IFormFile> files)

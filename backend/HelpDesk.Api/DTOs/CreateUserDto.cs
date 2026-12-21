@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Runtime.Versioning;
 using HelpDesk.Api.Constants;
 
 namespace HelpDesk.Api.DTOs;
@@ -16,7 +15,7 @@ public class CreateUserDto
     public string Email {get;set;} = string.Empty;
 
     [Required]
-    [MinLength(8)]
+    [StringLength(128, MinimumLength = 8)]
     public string password {get;set;} = string.Empty;
 
     [Required]
