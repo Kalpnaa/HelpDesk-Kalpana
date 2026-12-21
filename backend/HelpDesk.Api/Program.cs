@@ -277,6 +277,15 @@ if (app.Environment.IsDevelopment())
 }
 
 // Database initialization and connection check.
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    await dbContext.Database.MigrateAsync();
+}
+
+// Seed the initial administrator after database migrations.
 await DbSeeder.SeedInitialAdminAsync(app.Services);
 
 using (var scope = app.Services.CreateScope())
@@ -291,7 +300,7 @@ using (var scope = app.Services.CreateScope())
         canConnect);
 }
 
-// Endpoints.
+// Endpoints.// Endpoints.
 app.MapControllers();
 app.MapHub<TicketChatHub>("/hubs/ticket-chat");
 
