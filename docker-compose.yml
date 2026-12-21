@@ -1,0 +1,66 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: helpdesk-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/1433'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: HelpDesk.Api/Dockerfile
+    container_name: helpdesk-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Cors__AllowedOrigins__0: http://localhost
+      ASPNETCORE_HTTP_PORTS: "8080"
+
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=HelpDeskDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True;"
+
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env}
+      Jwt__Issuer: ${JWT_ISSUER:-HelpDesk}
+      Jwt__Audience: ${JWT_AUDIENCE:-HelpDeskClient}
+      Jwt__ExpiryInMinutes: ${JWT_EXPIRY_MINUTES:-60}
+
+      InitialAdmin__FullName: ${INITIAL_ADMIN_NAME:?Set INITIAL_ADMIN_NAME in .env}
+      InitialAdmin__Email: ${INITIAL_ADMIN_EMAIL:?Set INITIAL_ADMIN_EMAIL in .env}
+      InitialAdmin__Password: ${INITIAL_ADMIN_PASSWORD:?Set INITIAL_ADMIN_PASSWORD in .env}
+
+      Ollama__BaseUrl: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/}
+
+    ports:
+      - "127.0.0.1:5029:8080"
+    volumes:
+      - ticket_attachments:/app/App_Data/TicketAttachments
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend/helpdesk-client
+      dockerfile: Dockerfile
+    container_name: helpdesk-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  sql_data:
+  ticket_attachments:
