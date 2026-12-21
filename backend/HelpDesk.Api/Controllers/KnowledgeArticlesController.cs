@@ -58,7 +58,7 @@ public class KnowledgeArticlesController : ControllerBase
 
             return Ok(article);
         }
-        catch (UnauthorizedAccessException exception)
+        catch (UnauthorizedAccessException)
         {
             return Forbid();
         }
