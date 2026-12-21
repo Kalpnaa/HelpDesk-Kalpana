@@ -68,14 +68,14 @@ public class GlobalExceptionMiddlewareTests
 
         Assert.StartsWith(
             "application/problem+json",
-            context.Response.ContentType);
+            context.Response.ContentType ?? string.Empty);
 
         _loggerMock.Verify(
             logger => logger.Log(
                 LogLevel.Error,
                 It.IsAny<EventId>(),
                 It.Is<It.IsAnyType>((state, type) =>
-                    state.ToString()!.Contains("unexpected error")),
+                    state != null && state.ToString()!.Contains("unexpected error")),
                 It.IsAny<Exception?>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);

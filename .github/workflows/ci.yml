@@ -1,5 +1,4 @@
-
-name: HelpDesk CI
+﻿name: HelpDesk CI
 
 on:
   push:
@@ -15,7 +14,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend Build and Tests
+    name: Backend Build, Audit and Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -30,6 +29,16 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore backend/HelpDesk.slnx
 
+      - name: Audit NuGet dependencies
+        shell: bash
+        run: |
+          audit_output=$(dotnet list backend/HelpDesk.slnx package --vulnerable --include-transitive 2>&1)
+          echo "$audit_output"
+          if echo "$audit_output" | grep -Eiq 'has the following vulnerable packages'; then
+            echo "::error::Vulnerable NuGet dependencies detected."
+            exit 1
+          fi
+
       - name: Build backend
         run: dotnet build backend/HelpDesk.slnx --no-restore --configuration Release
 
@@ -37,7 +46,7 @@ jobs:
         run: dotnet test backend/HelpDesk.slnx --no-build --configuration Release
 
   frontend:
-    name: Frontend Build and Tests
+    name: Frontend Audit, Build and Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -54,6 +63,10 @@ jobs:
       - name: Install dependencies
         working-directory: frontend/helpdesk-client
         run: npm ci
+
+      - name: Audit production dependencies
+        working-directory: frontend/helpdesk-client
+        run: npm audit --omit=dev
 
       - name: Run Angular unit tests
         working-directory: frontend/helpdesk-client
