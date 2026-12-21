@@ -6,221 +6,207 @@
     <p>View and manage support tickets assigned to you.</p>
   </div>
 
-  <div *ngIf="loading" class="message">
-    Loading assigned tickets...
-  </div>
+  @if (loading) {
+    <div class="message">
+      Loading assigned tickets...
+    </div>
+  }
 
-  <div *ngIf="errorMessage" class="error-message">
-    {{ errorMessage }}
-  </div>
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
 
-  <div *ngIf="!loading && !errorMessage && tickets.length === 0"
-       class="empty-message">
-    No tickets have been assigned to you yet.
-  </div>
+  @if (!loading && !errorMessage && tickets.length === 0) {
+    <div
+      class="empty-message">
+      No tickets have been assigned to you yet.
+    </div>
+  }
 
-  <div class="table-wrapper" *ngIf="!loading && tickets.length > 0">
-
-    <table>
-      <thead>
-        <tr>
-          <th>Ticket No.</th>
-          <th>Title</th>
-          <th>Customer</th>
-          <th>Category</th>
-          <th>Priority</th>
-          <th>Status</th>
-          <th>Ticket Age</th>
-          <th>Deadline</th>
-          <th>SLA Status</th>
-          <th>Update Status</th>
-          <th>Attachments</th>
-          <th>Chat</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        @for (ticket of tickets; track ticket.id) {
-  <tr>
-          <td>{{ ticket.ticketNumber }}</td>
-
-          <td>{{ ticket.title }}</td>
-
-          <td>{{ ticket.createdByName }}</td>
-
-          <td>{{ ticket.categoryName }}</td>
-
-          <td>
-            <span class="priority"
+  @if (!loading && tickets.length > 0) {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket No.</th>
+            <th>Title</th>
+            <th>Customer</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Ticket Age</th>
+            <th>Deadline</th>
+            <th>SLA Status</th>
+            <th>Update Status</th>
+            <th>Attachments</th>
+            <th>Chat</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ticket of tickets; track ticket.id) {
+            <tr>
+              <td>{{ ticket.ticketNumber }}</td>
+              <td>{{ ticket.title }}</td>
+              <td>{{ ticket.createdByName }}</td>
+              <td>{{ ticket.categoryName }}</td>
+              <td>
+                <span class="priority"
                   [ngClass]="ticket.priority.toLowerCase()">
-              {{ ticket.priority }}
-            </span>
-          </td>
-
-          <td>
-            <span class="status"
+                  {{ ticket.priority }}
+                </span>
+              </td>
+              <td>
+                <span class="status"
                   [ngClass]="ticket.status.toLowerCase()">
-              {{ ticket.status }}
-            </span>
-          </td>
-
-          <td>
-            {{ ticket.ageInHours | number:'1.1-1' }} hours
-          </td>
-
-          <td>
-            {{ ticket.deadlineAt | date:'medium' }}
-          </td>
-
-          <td>
-            <span *ngIf="ticket.isOverdue" class="sla-overdue">
-              Overdue
-            </span>
-
-            <span *ngIf="!ticket.isOverdue &&
-              ticket.status !== 'Resolved' &&
-              ticket.status !== 'Closed'"
-              class="sla-remaining">
-              {{ ticket.remainingHours | number:'1.1-1' }} hours left
-            </span>
-
-            <span *ngIf="ticket.status === 'Resolved' ||
-              ticket.status === 'Closed'"
-              class="sla-completed">
-              Completed
-            </span>
-          </td>
-
-          <td>
-            <select #statusSelect [value]="ticket.status">
-              <option value="Open">Open</option>
-              <option value="Pending">Pending</option>
-              <option value="Resolved">Resolved</option>
-              <option value="Closed">Closed</option>
-            </select>
-
-            <button
-              type="button"
-              (click)="updateStatus(ticket, statusSelect.value)"
-              [disabled]="isUpdating(ticket.id)">
-              {{ isUpdating(ticket.id) ? 'Updating...' : 'Update' }}
-            </button>
-          </td>
-
-          <!-- Attachments -->
-          <td>
-            <button
-              type="button"
-              class="attachment-toggle"
-              (click)="toggleAttachments(ticket.id)">
-              {{
-                expandedTicketId === ticket.id
+                  {{ ticket.status }}
+                </span>
+              </td>
+              <td>
+                {{ ticket.ageInHours | number:'1.1-1' }} hours
+              </td>
+              <td>
+                {{ ticket.deadlineAt | date:'medium' }}
+              </td>
+              <td>
+                @if (ticket.isOverdue) {
+                  <span class="sla-overdue">
+                    Overdue
+                  </span>
+                }
+                @if (!ticket.isOverdue &&
+                  ticket.status !== 'Resolved' &&
+                  ticket.status !== 'Closed') {
+                  <span
+                    class="sla-remaining">
+                    {{ ticket.remainingHours | number:'1.1-1' }} hours left
+                  </span>
+                }
+                @if (ticket.status === 'Resolved' ||
+                  ticket.status === 'Closed') {
+                  <span
+                    class="sla-completed">
+                    Completed
+                  </span>
+                }
+              </td>
+              <td>
+                <select #statusSelect [value]="ticket.status">
+                  <option value="Open">Open</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Closed">Closed</option>
+                </select>
+                <button
+                  type="button"
+                  (click)="updateStatus(ticket, statusSelect.value)"
+                  [disabled]="isUpdating(ticket.id)">
+                  {{ isUpdating(ticket.id) ? 'Updating...' : 'Update' }}
+                </button>
+              </td>
+              <!-- Attachments -->
+              <td>
+                <button
+                  type="button"
+                  class="attachment-toggle"
+                  (click)="toggleAttachments(ticket.id)">
+                  {{
+                  expandedTicketId === ticket.id
                   ? 'Hide'
                   : 'View'
-              }}
-              Attachments
-            </button>
-          </td>
-
-          <!-- Chat -->
-          <td>
-            <button type="button" (click)="openChat(ticket.id)">
-              Chat
-            </button>
-          </td>
-
-        </tr>
-      }
-      </tbody>
-    </table>
-
-  </div>
+                  }}
+                  Attachments
+                </button>
+              </td>
+              <!-- Chat -->
+              <td>
+                <button type="button" (click)="openChat(ticket.id)">
+                  Chat
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 
   <!-- Attachment details -->
-  <div
-    *ngIf="expandedTicketId !== null"
-    class="agent-attachments-panel">
-
-    <div class="attachments-header">
-      <div>
-        <h3>Ticket Attachments</h3>
-        <p>Ticket ID: {{ expandedTicketId }}</p>
-      </div>
-    </div>
-
-    <div *ngIf="isLoadingAttachments(expandedTicketId)"
-         class="message">
-      Loading attachments...
-    </div>
-
-    <div *ngIf="attachmentErrors[expandedTicketId]"
-         class="error-message">
-      {{ attachmentErrors[expandedTicketId] }}
-
-      <button
-        type="button"
-        (click)="retryLoadAttachments(expandedTicketId)">
-        Retry
-      </button>
-    </div>
-
+  @if (expandedTicketId !== null) {
     <div
-      *ngIf="!isLoadingAttachments(expandedTicketId)
+      class="agent-attachments-panel">
+      <div class="attachments-header">
+        <div>
+          <h3>Ticket Attachments</h3>
+          <p>Ticket ID: {{ expandedTicketId }}</p>
+        </div>
+      </div>
+      @if (isLoadingAttachments(expandedTicketId)) {
+        <div
+          class="message">
+          Loading attachments...
+        </div>
+      }
+      @if (attachmentErrors[expandedTicketId]) {
+        <div
+          class="error-message">
+          {{ attachmentErrors[expandedTicketId] }}
+          <button
+            type="button"
+            (click)="retryLoadAttachments(expandedTicketId)">
+            Retry
+          </button>
+        </div>
+      }
+      @if (!isLoadingAttachments(expandedTicketId)
         && !attachmentErrors[expandedTicketId]
-        && attachmentsByTicket[expandedTicketId]?.length === 0"
-      class="empty-message">
-      No attachments have been uploaded for this ticket.
-    </div>
-
-    <div
-      *ngFor="let attachment of attachmentsByTicket[expandedTicketId] || []"
-      class="agent-attachment-item">
-
-      <div class="attachment-info">
-        <strong>{{ attachment.originalFileName }}</strong>
-
-        <span>{{ formatFileSize(attachment.fileSize) }}</span>
-
-        <span>Uploaded by: {{ attachment.uploadedByName }}</span>
-
-        <span>
-          {{ attachment.uploadedAt | date:'medium' }}
-        </span>
-      </div>
-
-      <button
-        type="button"
-        class="attachment-download"
-        (click)="downloadAttachment(expandedTicketId, attachment)"
-        [disabled]="isDownloading(attachment.id)">
-
-        {{
-          isDownloading(attachment.id)
+        && attachmentsByTicket[expandedTicketId]?.length === 0) {
+        <div
+          class="empty-message">
+          No attachments have been uploaded for this ticket.
+        </div>
+      }
+      @for (attachment of attachmentsByTicket[expandedTicketId] || []; track attachment) {
+        <div
+          class="agent-attachment-item">
+          <div class="attachment-info">
+            <strong>{{ attachment.originalFileName }}</strong>
+            <span>{{ formatFileSize(attachment.fileSize) }}</span>
+            <span>Uploaded by: {{ attachment.uploadedByName }}</span>
+            <span>
+              {{ attachment.uploadedAt | date:'medium' }}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="attachment-download"
+            (click)="downloadAttachment(expandedTicketId, attachment)"
+            [disabled]="isDownloading(attachment.id)">
+            {{
+            isDownloading(attachment.id)
             ? 'Downloading...'
             : 'Download'
-        }}
-
-      </button>
-
+            }}
+          </button>
+        </div>
+      }
     </div>
-
-  </div>
+  }
 
   <!-- Chat section -->
-  <div *ngIf="selectedTicketId !== null" class="chat-section">
-
-    <div class="chat-section-header">
-      <h3>Ticket #{{ selectedTicketId }}</h3>
-
-      <button type="button" (click)="closeChat()">
-        Close Chat
-      </button>
+  @if (selectedTicketId !== null) {
+    <div class="chat-section">
+      <div class="chat-section-header">
+        <h3>Ticket #{{ selectedTicketId }}</h3>
+        <button type="button" (click)="closeChat()">
+          Close Chat
+        </button>
+      </div>
+      <app-ticket-chat
+        [ticketId]="selectedTicketId">
+      </app-ticket-chat>
     </div>
-
-    <app-ticket-chat
-      [ticketId]="selectedTicketId">
-    </app-ticket-chat>
-
-  </div>
+  }
 
 </div>

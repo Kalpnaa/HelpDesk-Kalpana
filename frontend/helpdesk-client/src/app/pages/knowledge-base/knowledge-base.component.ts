@@ -1,6 +1,6 @@
 
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 import { KnowledgeArticleService } from '../../services/knowledge-article.service';
@@ -9,7 +9,7 @@ import { KnowledgeArticle } from '../../models/knowledge-article.model';
 @Component({
   selector: 'app-knowledge-base',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './knowledge-base.component.html',
   styleUrl: './knowledge-base.component.scss'
 })

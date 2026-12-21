@@ -24,9 +24,9 @@
         User Management
       </a>
       <a routerLink="/admin/create-user" class="nav-item">
-  <span>＋</span>
-  Create User
-</a>
+        <span>＋</span>
+        Create User
+      </a>
     </nav>
 
     <div class="sidebar-bottom">
@@ -116,71 +116,73 @@
             [value]="searchTerm"
             (input)="searchTerm = $any($event.target).value"
             class="search-input"
-          />
-        </div>
+            />
+          </div>
 
-        <div *ngIf="isLoading" class="message">
-          Loading users...
-        </div>
+          @if (isLoading) {
+            <div class="message">
+              Loading users...
+            </div>
+          }
 
-        <div *ngIf="!isLoading && errorMessage" class="error-message">
-          {{ errorMessage }}
-          <button (click)="loadUsers()">Try Again</button>
-        </div>
+          @if (!isLoading && errorMessage) {
+            <div class="error-message">
+              {{ errorMessage }}
+              <button (click)="loadUsers()">Try Again</button>
+            </div>
+          }
 
-        <div
-          *ngIf="!isLoading && !errorMessage && filteredUsers.length === 0"
-          class="message"
-        >
-          No users found.
-        </div>
+          @if (!isLoading && !errorMessage && filteredUsers.length === 0) {
+            <div
+              class="message"
+              >
+              No users found.
+            </div>
+          }
 
-        <div
-          class="table-wrapper"
-          *ngIf="!isLoading && !errorMessage && filteredUsers.length > 0"
-        >
-          <table>
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Email Address</th>
-                <th>Role</th>
-                <th>Registered On</th>
-              </tr>
-            </thead>
+          @if (!isLoading && !errorMessage && filteredUsers.length > 0) {
+            <div
+              class="table-wrapper"
+              >
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email Address</th>
+                    <th>Role</th>
+                    <th>Registered On</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (user of filteredUsers; track user.id) {
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <div class="user-avatar">
+                            {{ user.fullName.charAt(0).toUpperCase() }}
+                          </div>
+                          <strong>{{ user.fullName }}</strong>
+                        </div>
+                      </td>
+                      <td>{{ user.email }}</td>
+                      <td>
+                        <span
+                          class="role-badge"
+                          [ngClass]="user.role.toLowerCase()"
+                          >
+                          {{ user.role }}
+                        </span>
+                      </td>
+                      <td>{{ user.createdAt | date:'dd MMM yyyy' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
 
-            <tbody>
-              @for (user of filteredUsers; track user.id) {
-<tr>
-                <td>
-                  <div class="user-cell">
-                    <div class="user-avatar">
-                      {{ user.fullName.charAt(0).toUpperCase() }}
-                    </div>
-                    <strong>{{ user.fullName }}</strong>
-                  </div>
-                </td>
-
-                <td>{{ user.email }}</td>
-
-                <td>
-                  <span
-                    class="role-badge"
-                    [ngClass]="user.role.toLowerCase()"
-                  >
-                    {{ user.role }}
-                  </span>
-                </td>
-
-                <td>{{ user.createdAt | date:'dd MMM yyyy' }}</td>
-              </tr>
-            }
-            </tbody>
-          </table>
-        </div>
+        </section>
 
       </section>
-
-    </section>
-  </main>
-</div>
+    </main>
+  </div>

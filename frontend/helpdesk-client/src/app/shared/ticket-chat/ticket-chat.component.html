@@ -13,15 +13,18 @@
 
   <div class="chat-messages">
 
-    <div *ngIf="loading" class="chat-info">
-      Loading messages...
-    </div>
+    @if (loading) {
+      <div class="chat-info">
+        Loading messages...
+      </div>
+    }
 
-    <div
-      *ngIf="!loading && messages.length === 0"
-      class="chat-info">
-      No messages yet. Start the conversation!
-    </div>
+    @if (!loading && messages.length === 0) {
+      <div
+        class="chat-info">
+        No messages yet. Start the conversation!
+      </div>
+    }
 
     @for (message of messages; track message.id) {
       <div
@@ -42,9 +45,11 @@
 
   </div>
 
-  <div *ngIf="errorMessage" class="chat-error">
-    {{ errorMessage }}
-  </div>
+  @if (errorMessage) {
+    <div class="chat-error">
+      {{ errorMessage }}
+    </div>
+  }
 
   <form class="chat-input" (ngSubmit)="sendMessage()">
     <textarea

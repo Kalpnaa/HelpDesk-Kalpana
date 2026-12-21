@@ -12,25 +12,53 @@ import { ErrorMessageService } from '../error-message.service';
 import { NotificationService } from '../notification.service';
 import { environment } from '../../../environments/environment';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
+function isConfiguredApiRequest(requestUrl: string): boolean {
+  try {
+    const apiUrl = new URL(environment.apiUrl);
+    const request = new URL(requestUrl, apiUrl);
 
+    const basePath = apiUrl.pathname.replace(/\/+$/, '');
+    const requestPath = request.pathname;
+
+    return (
+      request.origin === apiUrl.origin &&
+      (
+        requestPath === basePath ||
+        requestPath.startsWith(`${basePath}/`)
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isAuthenticationRequest(requestUrl: string): boolean {
+  try {
+    const request = new URL(requestUrl, environment.apiUrl);
+
+    return (
+      request.pathname.replace(/\/+$/, '').endsWith('/auth/login') ||
+      request.pathname.replace(/\/+$/, '').endsWith('/auth/register')
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const errorMessageService = inject(ErrorMessageService);
   const notificationService = inject(NotificationService);
 
   const token = authService.getToken();
-
-  const isApiRequest = req.url.startsWith(`${environment.apiUrl}/`);
-
-  const isAuthRequest =
-    req.url.endsWith('/auth/login') ||
-    req.url.endsWith('/auth/register');
+  const isApiRequest = isConfiguredApiRequest(req.url);
+  const isAuthRequest = isAuthenticationRequest(req.url);
+  const isProtectedApiRequest = isApiRequest && !isAuthRequest;
 
   let authReq = req;
 
-  // Attach JWT token to protected API requests.
-  if (token && isApiRequest && !isAuthRequest) {
+  if (token && isProtectedApiRequest) {
     authReq = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`
@@ -40,25 +68,20 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-
-      // Handle expired or invalid authentication.
-      if (error.status === 401 && isApiRequest && !isAuthRequest) {
+      if (error.status === 401 && isProtectedApiRequest) {
         authService.logout();
-        router.navigate(['/login']);
+        void router.navigate(['/login']);
       }
 
-      // Show global notifications for network and server errors.
-      // Form-specific 400 errors remain with their respective forms.
       if (
-        isApiRequest &&
-        !isAuthRequest &&
+        isProtectedApiRequest &&
         (error.status === 0 || error.status >= 500)
       ) {
-        const message = errorMessageService.getMessage(error);
-        notificationService.showError(message);
+        notificationService.showError(
+          errorMessageService.getMessage(error)
+        );
       }
 
-      // Preserve the original error for the calling component.
       return throwError(() => error);
     })
   );
